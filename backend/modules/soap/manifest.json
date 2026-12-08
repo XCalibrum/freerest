@@ -1,0 +1,15 @@
+{
+  "id": "R09",
+  "name": "soap",
+  "version": "0.6.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "parse_envelope",
+    "render_success",
+    "render_fault"
+  ],
+  "requires": [],
+  "api_requires": [],
+  "tests": "pytest modules/runtime (SOAP round-trip)"
+}

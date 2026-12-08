@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="KontaService"
+    targetNamespace="urn:bank:konta"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:bank:konta">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:bank:konta" elementFormDefault="qualified">
+      <xsd:complexType name="Adres">
+        <xsd:sequence>
+          <xsd:element name="ulica" type="xsd:string"/>
+          <xsd:element name="miasto" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:element name="Rachunek">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="numer" type="xsd:string"/>
+            <xsd:element name="saldo" type="xsd:decimal"/>
+            <xsd:element name="aktywny" type="xsd:boolean" minOccurs="0"/>
+            <xsd:element name="adres" type="tns:Adres" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="OtworzRachunek">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="wlasciciel" type="xsd:string"/>
+            <xsd:element name="waluta" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="OtworzRachunekResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element ref="tns:Rachunek"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="PobierzSaldo">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="numer" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="PobierzSaldoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="saldo" type="xsd:decimal"/>
+            <xsd:element name="waluta" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="OtworzRachunekRequest"><wsdl:part name="parameters" element="tns:OtworzRachunek"/></wsdl:message>
+  <wsdl:message name="OtworzRachunekResponse"><wsdl:part name="parameters" element="tns:OtworzRachunekResponse"/></wsdl:message>
+  <wsdl:message name="PobierzSaldoRequest"><wsdl:part name="parameters" element="tns:PobierzSaldo"/></wsdl:message>
+  <wsdl:message name="PobierzSaldoResponse"><wsdl:part name="parameters" element="tns:PobierzSaldoResponse"/></wsdl:message>
+  <wsdl:portType name="KontaPort">
+    <wsdl:operation name="OtworzRachunek">
+      <wsdl:input message="tns:OtworzRachunekRequest"/>
+      <wsdl:output message="tns:OtworzRachunekResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="PobierzSaldo">
+      <wsdl:input message="tns:PobierzSaldoRequest"/>
+      <wsdl:output message="tns:PobierzSaldoResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="KontaSoap11" type="tns:KontaPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="OtworzRachunek"><soap:operation soapAction="urn:bank:konta/OtworzRachunek"/></wsdl:operation>
+    <wsdl:operation name="PobierzSaldo"><soap:operation soapAction="urn:bank:konta/PobierzSaldo"/></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="KontaSoap12" type="tns:KontaPort">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="OtworzRachunek"><soap12:operation soapAction="urn:bank:konta/OtworzRachunek"/></wsdl:operation>
+    <wsdl:operation name="PobierzSaldo"><soap12:operation soapAction="urn:bank:konta/PobierzSaldo"/></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="KontaService">
+    <wsdl:port name="KontaSoap11Port" binding="tns:KontaSoap11"><soap:address location="https://bank.example.com/konta"/></wsdl:port>
+    <wsdl:port name="KontaSoap12Port" binding="tns:KontaSoap12"><soap12:address location="https://bank.example.com/konta12"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

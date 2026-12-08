@@ -1,0 +1,83 @@
+{
+  "system": {
+    "slug": "kyc",
+    "name": "KYC",
+    "description": "Weryfikacja tożsamości: sesja, decyzja, podgląd."
+  },
+  "objects": [
+    {
+      "key": "sesja",
+      "name": "Sesja weryfikacji",
+      "fields": [
+        {"key": "customerid", "label": "Klient", "required": true},
+        {"key": "status", "label": "Status", "type": "choice", "options": ["w_toku", "zweryfikowany", "odrzucona"]}
+      ]
+    }
+  ],
+  "services": [{"slug": "kyc", "type": "rest", "delay": "100-300"}],
+  "endpoints": [
+    {
+      "service": "kyc",
+      "method": "POST",
+      "path": "/verifications",
+      "spec": {
+        "behavior": {
+          "kind": "create",
+          "object": "sesja",
+          "map": {"customerid": "{{request.body.customerId}}", "status": "w_toku"}
+        },
+        "success": {
+          "status": 201,
+          "body": {
+            "verificationId": "{{record.id}}",
+            "sessionUrl": "https://mock.local/kyc/{{record.id}}"
+          }
+        }
+      }
+    },
+    {
+      "service": "kyc",
+      "method": "POST",
+      "path": "/verifications/decision",
+      "spec": {
+        "negatives": [
+          {
+            "when": {
+              "src": "body",
+              "field": "documentNumber",
+              "op": "in",
+              "value": ["DOK-EXP-1", "DOK-EXP-2"]
+            },
+            "status": 422,
+            "code": "kyc.dokument_niewazny",
+            "message": "Dokument nieważny."
+          }
+        ],
+        "behavior": {
+          "kind": "set_field",
+          "object": "sesja",
+          "id": "{{request.body.verificationId}}",
+          "field": "status",
+          "value": "{{request.body.status}}"
+        },
+        "success": {"status": 200, "body": {"status": "{{record.status}}"}},
+        "publish": {
+          "topic": "kyc-eventy",
+          "queue": "kyc-kolejka",
+          "payload": {"status": "{{record.status}}", "id": "{{request.body.verificationId}}"}
+        }
+      }
+    },
+    {
+      "service": "kyc",
+      "method": "GET",
+      "path": "/verifications/{id}",
+      "spec": {
+        "behavior": {"kind": "get", "id": "{{request.path.id}}"},
+        "success": {"status": 200, "body": {"status": "{{record.status}}"}}
+      }
+    }
+  ],
+  "topics": ["kyc-eventy"],
+  "queues": [{"slug": "kyc-kolejka", "name": "Decyzje weryfikacji"}]
+}

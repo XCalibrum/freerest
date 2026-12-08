@@ -1,0 +1,327 @@
+{
+  "system": {
+    "slug": "crm",
+    "name": "CRM (integrator demo)",
+    "description": "System A w kształcie Salesforce woła łącznik „crm” na freerest, który przemapowuje żądanie i woła mock banku z paczki „Klienci”. Zainstaluj najpierw paczkę „Klienci”, potem dodaj poświadczenie bearer „Bank API (demo)” i włącz łącznik."
+  },
+  "objects": [],
+  "services": [],
+  "endpoints": [],
+  "connectors": [
+    {
+      "slug": "crm",
+      "name": "CRM ↔ bank",
+      "description": "Salesforce (FirstName, LastName, Pesel__c) ↔ bank (firstName, lastName, pesel).",
+      "folder": "",
+      "enabled": true,
+      "timeout_ms": 5000,
+      "exposed": {
+        "services": [
+          {
+            "id": "crm-api",
+            "slug": "klient",
+            "name": "Klient (Salesforce)",
+            "kind": "rest",
+            "auth": {
+              "header": "x-crm-key",
+              "expected": "sf-demo-123"
+            },
+            "operations": [
+              {
+                "id": "crm-create",
+                "name": "Utworzenie klienta",
+                "method": "POST",
+                "path": "/customers",
+                "query": [],
+                "request": {
+                  "FirstName": "Jan",
+                  "LastName": "Kowalski",
+                  "Pesel__c": "90010112345"
+                },
+                "response": {
+                  "Id": "c-1",
+                  "Status": "ACTIVE"
+                },
+                "masked": [
+                  "Pesel__c"
+                ],
+                "errors": [
+                  {
+                    "id": "crm-dup",
+                    "name": "Klient już istnieje",
+                    "status": 409,
+                    "body": {
+                      "error": {
+                        "code": "customer.duplicate",
+                        "message": "Klient o tym PESEL już istnieje w banku."
+                      }
+                    }
+                  },
+                  {
+                    "id": "crm-down",
+                    "name": "Bank niedostępny",
+                    "status": 502,
+                    "body": {
+                      "error": {
+                        "code": "crm.bank_unavailable",
+                        "message": "Bank chwilowo niedostępny."
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "crm-get",
+                "name": "Pobranie klienta",
+                "method": "GET",
+                "path": "/customers/{id}",
+                "query": [],
+                "request": null,
+                "response": {
+                  "FirstName": "Jan",
+                  "LastName": "Kowalski",
+                  "Status": "AKTYWNY"
+                },
+                "masked": [],
+                "errors": [
+                  {
+                    "id": "crm-nf",
+                    "name": "Nie ma klienta",
+                    "status": 404,
+                    "body": {
+                      "error": {
+                        "code": "customer.not_found",
+                        "message": "Nie ma klienta {{request.path.id}}.",
+                        "bankCode": "{{error.body.error.code}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "crm-down2",
+                    "name": "Bank niedostępny",
+                    "status": 502,
+                    "body": {
+                      "error": {
+                        "code": "crm.bank_unavailable",
+                        "message": "Bank chwilowo niedostępny."
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "systems": [{"id": "bank-sys", "name": "Bank", "base_url": "http://localhost:8300", "credential": { "name": "Bank API (demo)", "kind": "bearer" }}],
+        "services": [
+          {
+            "id": "bank",
+            "system": "bank-sys",
+            "slug": "bank",
+            "name": "Bank (mock Klienci)",
+            "kind": "rest",
+            "base_url": "/mock/klienty/klienty",
+            "headers": {
+              "x-api-key": "klienty-klucz"
+            },
+            "operations": [
+              {
+                "id": "bank-create",
+                "name": "POST /customers",
+                "method": "POST",
+                "path": "/customers",
+                "query": [],
+                "request": {
+                  "firstName": "Jan",
+                  "lastName": "Kowalski",
+                  "pesel": "90010112345"
+                },
+                "response": {
+                  "id": "c-1",
+                  "status": "aktywny"
+                },
+                "masked": [
+                  "pesel"
+                ],
+                "errors": [
+                  {
+                    "id": "bank-409",
+                    "name": "Duplikat",
+                    "status": "409",
+                    "body": {
+                      "error": {
+                        "code": "customer.duplicate",
+                        "message": ""
+                      }
+                    }
+                  },
+                  {
+                    "id": "bank-503",
+                    "name": "Niedostępny",
+                    "status": "503",
+                    "body": {
+                      "error": {
+                        "code": "service.unavailable",
+                        "message": ""
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bank-get",
+                "name": "GET /customers/{id}",
+                "method": "GET",
+                "path": "/customers/{id}",
+                "query": [],
+                "request": null,
+                "response": {
+                  "id": "c-1",
+                  "firstName": "Jan",
+                  "lastName": "Kowalski",
+                  "status": "aktywny"
+                },
+                "masked": [],
+                "errors": [
+                  {
+                    "id": "bank-404",
+                    "name": "Nie ma",
+                    "status": "404",
+                    "body": {
+                      "error": {
+                        "code": "record.not_found",
+                        "message": ""
+                      }
+                    }
+                  },
+                  {
+                    "id": "bank-503b",
+                    "name": "Niedostępny",
+                    "status": "503",
+                    "body": {
+                      "error": {
+                        "code": "service.unavailable",
+                        "message": ""
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "routes": [
+        {
+          "exposed_op": "crm-create",
+          "target_op": "bank-create",
+          "request_mapping": [
+            {
+              "target": "body.firstName",
+              "source": "request.body.FirstName",
+              "transform": [
+                {
+                  "name": "trim"
+                }
+              ]
+            },
+            {
+              "target": "body.lastName",
+              "source": "request.body.LastName",
+              "transform": [
+                {
+                  "name": "trim"
+                }
+              ]
+            },
+            {
+              "target": "body.pesel",
+              "source": "request.body.Pesel__c"
+            }
+          ],
+          "response_mapping": [
+            {
+              "target": "Id",
+              "source": "response.body.id"
+            },
+            {
+              "target": "Status",
+              "source": "response.body.status",
+              "transform": [
+                {
+                  "name": "lookup",
+                  "args": {
+                    "table": {
+                      "aktywny": "ACTIVE",
+                      "zablokowany": "BLOCKED"
+                    },
+                    "fallback": "ACTIVE"
+                  }
+                }
+              ]
+            }
+          ],
+          "errors": [
+            {
+              "source": "bank-409",
+              "target": "crm-dup",
+              "mapping": []
+            },
+            {
+              "source": "bank-503",
+              "target": "crm-down",
+              "mapping": [],
+              "retry": {
+                "count": 2,
+                "backoff_ms": 100
+              }
+            }
+          ]
+        },
+        {
+          "exposed_op": "crm-get",
+          "target_op": "bank-get",
+          "request_mapping": [
+            {
+              "target": "path.id",
+              "source": "request.path.id"
+            }
+          ],
+          "response_mapping": [
+            {
+              "target": "FirstName",
+              "source": "response.body.firstName"
+            },
+            {
+              "target": "LastName",
+              "source": "response.body.lastName"
+            },
+            {
+              "target": "Status",
+              "source": "response.body.status",
+              "transform": [
+                {
+                  "name": "upper"
+                }
+              ]
+            }
+          ],
+          "errors": [
+            {
+              "source": "bank-404",
+              "target": "crm-nf",
+              "mapping": []
+            },
+            {
+              "source": "bank-503b",
+              "target": "crm-down2",
+              "mapping": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

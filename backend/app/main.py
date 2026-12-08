@@ -1,0 +1,72 @@
+"""Punkt wejścia FastAPI."""
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+import app.models
+from app.brokers import start_brokers_in_background, stop_brokers
+from app.core.db import holder
+from app.core.errors import register_error_handlers
+from app.wiring import configure_wiring
+from modules.audit.router import router as audit_router
+from modules.connectors import close_clients
+from modules.connectors.router import router as connectors_router
+from modules.connectors.router_inbound import router as connect_router
+from modules.credentials.router import router as credentials_router
+from modules.events.router import router as events_router
+from modules.folders.router import router as folders_router
+from modules.generators.router import router as generators_router
+from modules.livelog.router import router as live_router
+from modules.mapping.router import router as mapping_router
+from modules.mcp_server import mount as mount_mcp
+from modules.mcp_server.router import router as mcp_router
+from modules.objects.router import router as objects_router
+from modules.openapi.router import router as openapi_router
+from modules.packages.router import router as packages_router
+from modules.queues.router import exchanges as exchanges_router
+from modules.queues.router import router as queues_router
+from modules.runtime.router import router as runtime_router
+from modules.systems.router import router as systems_router
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await holder.init_db()
+    start_brokers_in_background()  # Kafka i AMQP; port 0 w ustawieniach = wyłączony
+    yield
+    await close_clients()
+    await stop_brokers()
+
+
+def create_app() -> FastAPI:
+    configure_wiring()
+    app = FastAPI(title="freerest", lifespan=lifespan)
+    register_error_handlers(app)
+
+    @app.get("/api/health")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(audit_router)
+    app.include_router(folders_router)
+    app.include_router(credentials_router)
+    app.include_router(connectors_router)
+    app.include_router(objects_router)
+    app.include_router(systems_router)
+    app.include_router(events_router)
+    app.include_router(queues_router)
+    app.include_router(exchanges_router)
+    app.include_router(generators_router)
+    app.include_router(live_router)
+    app.include_router(openapi_router)
+    app.include_router(mapping_router)
+    app.include_router(packages_router)
+    app.include_router(runtime_router)
+    app.include_router(connect_router)
+    app.include_router(mcp_router)
+    mount_mcp(app)
+    return app
+
+
+app = create_app()

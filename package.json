@@ -1,0 +1,13 @@
+{
+  "name": "freerest",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node scripts/dev.mjs api",
+    "dev:web": "node scripts/dev.mjs web",
+    "test": "node scripts/check.mjs test",
+    "lint": "node scripts/check.mjs lint"
+  }
+}

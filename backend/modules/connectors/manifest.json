@@ -1,0 +1,34 @@
+{
+  "id": "R20",
+  "name": "connectors",
+  "version": "1.3.1",
+  "status": "IN PROGRESS",
+  "source": "nowy",
+  "provides": [
+    "ConnectorDef, ConnectorRun",
+    "create/get/update/remove/duplicate/list_all, record_run/list_runs, contract, to_dict, warnings",
+    "spec: normalize_services/normalize_routes/target_config; shapes: mapping_plan",
+    "transports: TargetTransport, TargetResult, REST, SOAP, Kafka, RabbitMQ (wbudowany i zewnętrzny broker, request-reply); call_target, close_clients",
+    "run_operation(session, conn, op_id, inbound) -> Outbound: połączenie operacji B z C, mappingi, retry, błędy C → błędy B",
+    "credential_usage (port UsageCheck sejfu R17)",
+    "API /api/connectors/** (mapping/{op}/{strona}, test/{op}, test-target/{op}, runs?operation=)",
+    "wystawienie: /connect/{łącznik}/{usługa}/{ścieżka} (REST), POST /connect-soap/{łącznik}/{usługa} (SOAP)",
+    "on_event/on_message: wejście operacji B z tematu i kolejki, odpowiedź na kanale odpowiedzi z correlation_id, błąd do DLT/DLQ",
+    "packaging: export_connectors/apply_connectors, Packager (port ConnectorPackager paczek R10)"
+  ],
+  "requires": [
+    "R01",
+    "R03",
+    "R06",
+    "R17",
+    "R19",
+    "R09",
+    "R11",
+    "R12",
+    "R07"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/connectors"
+}

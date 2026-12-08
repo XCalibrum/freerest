@@ -1,0 +1,14 @@
+{
+  "id": "R21",
+  "name": "livelog",
+  "version": "0.2.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "`feed` (`LiveFeed`: `record`, `record_log`), słuchacze `on_event`, `on_message`, `install()` + `FeedHandler` (logi brokerów)",
+    "API: GET /api/live, GET /api/live/stream (SSE), DELETE /api/live"
+  ],
+  "requires": ["R03"],
+  "api_requires": ["R03 (current_user)"],
+  "tests": "pytest modules/livelog"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "F07",
+  "name": "queues",
+  "version": "1.1.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "QueueDetailPage",
+    "typy QueueItem, QueueMessageItem"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F09",
+    "F04 (typ SystemDef)"
+  ],
+  "api_requires": [
+    "R12 (/api/queues/**)"
+  ],
+  "tests": "frontend: npm run test"
+}

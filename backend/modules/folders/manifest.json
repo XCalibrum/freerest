@@ -1,0 +1,24 @@
+{
+  "id": "R13",
+  "name": "folders",
+  "version": "0.4.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "FolderDef, KINDS, FOLDER_COLORS",
+    "create_folder/update_folder/delete_folder/list_folders/get_folder",
+    "API /api/folders/**"
+  ],
+  "requires": [
+    "R03",
+    "R05",
+    "R06",
+    "R11",
+    "R12",
+    "R20"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/folders"
+}

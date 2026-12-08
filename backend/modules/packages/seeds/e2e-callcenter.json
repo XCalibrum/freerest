@@ -1,0 +1,127 @@
+{
+  "system": {
+    "slug": "e2e-callcenter",
+    "name": "Call center",
+    "folder": "Próba E2E",
+    "description": "Próba E2E z ABPM: kolejka. Zgłoszenie z rozmowy trafia do kolejki e2e-zgloszenia-cc, ABPM ją konsumuje."
+  },
+  "objects": [
+    {
+      "key": "e2e-zgloszenie",
+      "name": "Zgłoszenie klienta (Próba E2E)",
+      "folder": "Próba E2E",
+      "fields": [
+        {
+          "key": "klient",
+          "label": "Klient",
+          "required": true
+        },
+        {
+          "key": "temat",
+          "label": "Temat",
+          "required": true
+        },
+        {
+          "key": "opis",
+          "label": "Opis"
+        },
+        {
+          "key": "kanal",
+          "label": "Kanał",
+          "type": "choice",
+          "options": [
+            "REST",
+            "SOAP",
+            "Temat",
+            "Kolejka"
+          ]
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "choice",
+          "options": [
+            "nowe",
+            "przyjete",
+            "odrzucone"
+          ]
+        },
+        {
+          "key": "odpowiedz",
+          "label": "Odpowiedź ABPM"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "slug": "zgloszenia",
+      "type": "rest",
+      "delay": "20-80"
+    }
+  ],
+  "endpoints": [
+    {
+      "service": "zgloszenia",
+      "method": "POST",
+      "path": "/zgloszenia",
+      "spec": {
+        "summary": "Zapisz zgłoszenie z rozmowy (publikacja do kolejki)",
+        "params": [
+          {
+            "name": "klient",
+            "in": "body",
+            "required": true
+          },
+          {
+            "name": "temat",
+            "in": "body",
+            "required": true
+          },
+          {
+            "name": "opis",
+            "in": "body"
+          }
+        ],
+        "behavior": {
+          "kind": "create",
+          "object": "e2e-zgloszenie",
+          "map": {
+            "klient": "{{request.body.klient}}",
+            "temat": "{{request.body.temat}}",
+            "opis": "{{request.body.opis}}",
+            "kanal": "Kolejka",
+            "status": "nowe"
+          }
+        },
+        "success": {
+          "status": 201,
+          "body": {
+            "korelacja": "{{record.id}}",
+            "status": "{{record.status}}"
+          }
+        },
+        "publish": {
+          "queue": "e2e-zgloszenia-cc",
+          "payload": {
+            "zrodlo": "Kolejka",
+            "korelacja": "{{record.id}}",
+            "dane": {
+              "klient": "{{record.klient}}",
+              "temat": "{{record.temat}}",
+              "opis": "{{record.opis}}"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "queues": [
+    {
+      "slug": "e2e-zgloszenia-cc",
+      "name": "Zgłoszenia z call center",
+      "folder": "Próba E2E",
+      "durable": true
+    }
+  ]
+}

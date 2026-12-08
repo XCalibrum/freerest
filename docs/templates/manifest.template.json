@@ -1,0 +1,11 @@
+{
+  "id": "R00",
+  "name": "nazwa_modulu",
+  "version": "0.1.0",
+  "status": "TODO",
+  "source": "nowy",
+  "provides": ["publiczne API / endpointy / encje"],
+  "requires": ["R00"],
+  "api_requires": [],
+  "tests": "pytest modules/nazwa_modulu"
+}

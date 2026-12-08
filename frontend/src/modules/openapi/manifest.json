@@ -1,0 +1,18 @@
+{
+  "id": "F08",
+  "name": "openapi",
+  "version": "0.6.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "OpenApiImportPage"
+  ],
+  "requires": [
+    "F01",
+    "F02"
+  ],
+  "api_requires": [
+    "R08 (/api/openapi/**)"
+  ],
+  "tests": "frontend: npm run test"
+}

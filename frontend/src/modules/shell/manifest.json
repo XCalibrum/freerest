@@ -1,0 +1,19 @@
+{
+  "id": "F01",
+  "name": "shell",
+  "version": "0.9.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "`AppShell`",
+    "`SettingsPage`",
+    "`AdvancedOnly`",
+    "`useAdvancedView`",
+    "`NAV_ITEMS`",
+    "`MenuItem`",
+    "`LogoMark`"
+  ],
+  "requires": [],
+  "api_requires": [],
+  "tests": "frontend: npm run test"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "R05",
+  "name": "objects",
+  "version": "0.16.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "ObjectDef (systems: lista slugów 0..N), ObjectRecord",
+    "create_object/update_object/get_object/list_objects (q, system, exclude_system, offset, limit)/delete_object (odczyt po kluczu albo identyfikatorze, pole folder, `systems` przy tworzeniu i edycji od razu przypina/odpina)",
+    "assign_object/unassign_object (przypięcie obiektu do systemu i z powrotem, przez port ObjectProvisioner), rename_object_system (zmiana nazwy API systemu podmienia jego klucz w przypisaniach)",
+    "create_record/query_records (filtry dosłowne + q: fragment tekstu w jawnych polach)/get_record/update_record/delete_record",
+    "API /api/objects/**",
+    "write_nested (zapis z relacjami), aggregate_roots, Change",
+    "relations_of/expand_records/parse_expand/check_expand/expand_paths, Relation; API /api/objects/{key}/relations, ?expand= w rekordach; publish_expand"
+  ],
+  "requires": [
+    "R03"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/objects"
+}

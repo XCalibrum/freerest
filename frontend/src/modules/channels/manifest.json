@@ -1,0 +1,11 @@
+{
+  "id": "F11",
+  "name": "channels",
+  "version": "0.3.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": ["ChannelHealthCard", "StateBadge", "JsonField", "parseJson", "typy ChannelHealth, RejectRule"],
+  "requires": ["F02"],
+  "api_requires": [],
+  "tests": "frontend: npm run test"
+}

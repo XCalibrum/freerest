@@ -1,0 +1,27 @@
+{
+  "id": "R10",
+  "name": "packages",
+  "version": "0.13.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "apply_package",
+    "export_package",
+    "get_package",
+    "list_seeds",
+    "read_seed",
+    "stan instalacji (installed/installed_at)",
+    "API /api/packages/**",
+    "klucz `connectors` w paczce przez port ConnectorPackager (set_connector_packager), GET /api/packages/connectors/{ref}/export, seed integrator-demo"
+  ],
+  "requires": [
+    "R05",
+    "R06",
+    "R11",
+    "R12"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/packages"
+}

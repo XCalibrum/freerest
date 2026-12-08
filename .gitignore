@@ -1,0 +1,19 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+var/
+.env
+tsconfig.tsbuildinfo
+dev.log
+
+# pliki robocze, poza repozytorium
+.clinerules/
+PLAN-REALIZACJI.md
+PROGRESS.md
+fakerest.json

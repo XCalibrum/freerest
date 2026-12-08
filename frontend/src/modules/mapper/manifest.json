@@ -1,0 +1,20 @@
+{
+  "id": "F14",
+  "name": "mapper",
+  "version": "0.2.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "MapperPage"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F13"
+  ],
+  "api_requires": [
+    "R19 (/api/mapping/tree, /transforms, /preview)",
+    "R20 (GET /api/connectors/{slug}/mapping/{op}/{strona}, PATCH /api/connectors/{slug})"
+  ],
+  "tests": "frontend: npm run test"
+}

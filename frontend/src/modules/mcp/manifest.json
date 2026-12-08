@@ -1,0 +1,11 @@
+{
+  "id": "F16",
+  "name": "mcp",
+  "version": "0.4.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": ["McpCard", "McpServersList", "clientConfig", "handover", "typy McpServer, McpGroup i McpKind"],
+  "requires": ["F02"],
+  "api_requires": ["R22 (/api/mcp/{system|connector}/{slug})", "R06 (PUT /api/systems/{slug})", "R20 (PATCH /api/connectors/{slug})"],
+  "tests": "frontend: npm run test"
+}

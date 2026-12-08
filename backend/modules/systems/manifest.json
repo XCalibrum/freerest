@@ -1,0 +1,28 @@
+{
+  "id": "R06",
+  "name": "systems",
+  "version": "0.16.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "SystemDef, ServiceDef, EndpointDef",
+    "CRUD systemów/usług/endpointów (odczyt i zmiana po kluczu albo identyfikatorze, endpoint po identyfikatorze; zmiana nazwy API systemu przenosi adres, kanały i przypisania)",
+    "attach_object/detach_object — przypięcie obiektu do systemu (generacja pary: REST+SOAP CRUD, kanały {key}-{system}-*) i odpięcie",
+    "ObjectProvisioner (realizacja portu R05)",
+    "system_access: adres usługi, endpointy z metodą, kluczem auth i publikacją oraz kanały systemu (topics/queues)",
+    "API /api/systems/**, /api/services/**, /api/endpoints/**",
+    "tryby awarii W5: FAULT_MODES/FAULT_DEFAULTS, set_service_fault/set_endpoint_fault, PUT /api/services/{id}/fault, PUT /api/endpoints/{id}/fault",
+    "public_base(request_base), brokers(): adresy publiczne API i brokerów (dla łączników R20)",
+    "pole systemu mcp_enabled (PUT /api/systems/{ref}) i body_fields(spec): pola treści żądania (dla R22)"
+  ],
+  "requires": [
+    "R03",
+    "R05 (port ObjectProvisioner)",
+    "R11 (list_topics/unassign_topic_system)",
+    "R12 (list_queues/unassign_queue_system)"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/systems"
+}

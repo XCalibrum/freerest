@@ -1,0 +1,17 @@
+{
+  "id": "R15",
+  "name": "kafka_wire",
+  "version": "0.4.1",
+  "status": "DONE",
+  "source": "nowy (D29)",
+  "provides": [
+    "KafkaWireServer (natywny protokół Kafki: ApiVersions 0-3, Metadata 1-12, Produce 3-9, Fetch 4-12, ListOffsets 1-7, InitProducerId 0-4; grupy: FindCoordinator, JoinGroup, SyncGroup, Heartbeat, LeaveGroup, OffsetCommit, OffsetFetch, DescribeGroups, ListGroups; CreateTopics)",
+    "start_kafka/stop_kafka (lifespan aplikacji), wire_status (bootstrap albo błąd startu dla UI)"
+  ],
+  "requires": [
+    "R11",
+    "R01"
+  ],
+  "api_requires": [],
+  "tests": "pytest modules/kafka_wire"
+}

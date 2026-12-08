@@ -1,0 +1,24 @@
+{
+  "id": "R11",
+  "name": "events",
+  "version": "1.5.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "TopicDef (config, dead_letter_of, offsets_json), EventLog (key, headers, partition, offset, status), ConsumerOffset",
+    "create_topic/configure_topic/update_topic/get_topic/list_topics/delete_topic/unassign_topic_system/rename_topic_system, dlt_slug/retry_slug",
+    "publish_event (key, headers, partition)/topic_events/apply_retention/release_held/purge",
+    "consume/groups/reset_group/nack/forward_failed/replay, on_group_reset (słuchacz resetu offsetów)",
+    "murmur2/partition_for (partycjoner Kafki)",
+    "port EventPublisher (send + declare) + MemoryEventPublisher, set_publisher",
+    "API /api/topics/**",
+    "add_publish_listener(callback), publish_hub: słuchacze publikacji (w tle, z własną sesją)"
+  ],
+  "requires": [
+    "R03"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/events"
+}

@@ -1,0 +1,51 @@
+asyncapi: 3.0.0
+info:
+  title: Rozliczenia
+  version: 3.1.0
+servers:
+  rabbit:
+    host: rabbit.example.com:5672
+    protocol: amqp
+channels:
+  invoiceIssued:
+    address: billing.invoice.issued
+    messages:
+      InvoiceIssued:
+        payload:
+          type: object
+          required: [invoiceId]
+          properties:
+            invoiceId:
+              type: string
+            amount:
+              type: number
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: billing
+          type: topic
+          durable: true
+        queue:
+          name: billing.invoices
+          durable: true
+  paymentFailed:
+    address: billing.payment.failed
+    messages:
+      PaymentFailed:
+        payload:
+          type: object
+          properties:
+            paymentId:
+              type: string
+    bindings:
+      amqp:
+        is: queue
+        queue:
+          name: billing.payment.failed
+          exclusive: false
+operations:
+  onInvoice:
+    action: receive
+    channel:
+      $ref: "#/channels/invoiceIssued"

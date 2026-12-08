@@ -1,0 +1,23 @@
+{
+  "id": "R14",
+  "name": "generators",
+  "version": "0.3.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "GeneratorRun",
+    "start_run/stop_run/get_run/list_runs/wait_run",
+    "scenariusze single/series/stream/burst, źródło template|records (wybrane record_ids, expand), postęp i stop",
+    "API /api/generators/**"
+  ],
+  "requires": [
+    "R05",
+    "R07",
+    "R11",
+    "R12"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/generators"
+}

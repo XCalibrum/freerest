@@ -1,0 +1,25 @@
+{
+  "id": "R12",
+  "name": "queues",
+  "version": "1.6.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "QueueDef (typ, flagi, argumenty x-*, config: state/reject), ExchangeDef, BindingDef, QueueMessage (właściwości AMQP, stan, x-death), QueueConsumer",
+    "create_queue/configure_queue/update_queue/delete_queue/get_queue/get_queue_by_slug/list_queues/unassign_queue_system/rename_queue_system",
+    "ensure_exchange/get_exchange/list_exchanges/delete_exchange, create_binding/list_bindings/delete_binding, create_dlq",
+    "publish_message/publish_to_exchange/dead_letter/release_held",
+    "consume/ack/nack/stats/replay/purge/queue_messages",
+    "binding_matches/topic_match/headers_match",
+    "port QueuePublisher (send + declare_*) + MemoryQueuePublisher, set_publisher",
+    "API /api/queues/** i /api/exchanges/**",
+    "add_publish_listener(callback), publish_hub: słuchacze publikacji (w tle, z własną sesją)"
+  ],
+  "requires": [
+    "R03"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/queues"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "F06",
+  "name": "events",
+  "version": "1.1.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "EventDetailPage",
+    "typ Topic"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F09",
+    "F04 (typ SystemDef)"
+  ],
+  "api_requires": [
+    "R11 (/api/topics/**)"
+  ],
+  "tests": "frontend: npm run test"
+}

@@ -1,0 +1,58 @@
+asyncapi: 2.6.0
+info:
+  title: Użytkownicy — zdarzenia
+  version: 1.0.0
+servers:
+  produkcja:
+    url: kafka.example.com:9092
+    protocol: kafka
+channels:
+  user.signedup:
+    bindings:
+      kafka:
+        partitions: 6
+        replicas: 3
+        topicConfiguration:
+          cleanup.policy: [delete]
+          retention.ms: 86400000
+          max.message.bytes: 65536
+    subscribe:
+      message:
+        $ref: "#/components/messages/UserSignedUp"
+  user.profile:
+    bindings:
+      kafka:
+        partitions: 3
+        topicConfiguration:
+          cleanup.policy: [compact]
+    publish:
+      message:
+        name: UserProfile
+        payload:
+          $ref: "#/components/schemas/Profile"
+components:
+  messages:
+    UserSignedUp:
+      name: UserSignedUp
+      payload:
+        $ref: "#/components/schemas/SignedUp"
+  schemas:
+    SignedUp:
+      type: object
+      required: [userId, email]
+      properties:
+        userId:
+          type: string
+        email:
+          type: string
+          format: email
+        signedUpAt:
+          type: string
+          format: date-time
+    Profile:
+      type: object
+      properties:
+        userId:
+          type: string
+        displayName:
+          type: string

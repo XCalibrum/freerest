@@ -1,0 +1,19 @@
+{
+  "id": "F02",
+  "name": "design_system",
+  "version": "0.25.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "Icon, Badge, Button, IconButton, LinkButton, Pencil, PencilLink (ołówek = znak linku do szczegółów/edycji)",
+    "InfoTooltip (iconka (i) z ludzkim wyjaśnieniem parametrów sekcji), Card (stan zwinięcia sekcji w ciasteczku; slot info pod InfoTooltip)",
+    "Field, Area, TextField (zapis w miejscu; etykieta bez ołówka, pole wyłączone z kłódką), SwitchField, ChipsSelect, LookupField (wybór z wyszukiwaniem), ToggleList (Field: password dla sekretów; Field/ChipsSelect/SwitchField: opcjonalny error — komunikat walidacji pod polem)",
+    "Page (treść na całą dostępną szerokość), Crumbs (ścieżka nad tytułem), TileGrid, Tile (ikona i odcień; draggable i cel upuszczenia; to = link do szczegółów z ołówkiem), EmptyState, RowList, Row (to = link do szczegółów z ołówkiem)",
+    "Modal, ConfirmDialog",
+    "Lines (linie SVG między elementami source:/target: w kontenerze, klik i podświetlenie)",
+    "odzienie TintColor (niebieski, zielony, bursztynowy, fioletowy, różany) w tokenach CSS"
+  ],
+  "requires": [],
+  "api_requires": [],
+  "tests": "frontend: npm run test"
+}

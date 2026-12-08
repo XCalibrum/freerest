@@ -1,0 +1,94 @@
+{
+  "system": {
+    "slug": "karty",
+    "name": "Karty kredytowe",
+    "description": "Wydanie karty z limitem; wymaga paczki Klienci (sprawdza status klienta)."
+  },
+  "objects": [
+    {
+      "key": "karta",
+      "name": "Karta",
+      "fields": [
+        {"key": "numer", "label": "Numer karty", "required": true, "unique": true, "masked": true},
+        {"key": "limit", "label": "Limit", "type": "number", "required": true},
+        {"key": "customerid", "label": "Właściciel", "required": true}
+      ]
+    }
+  ],
+  "services": [{"slug": "karty", "type": "rest", "delay": ""}],
+  "endpoints": [
+    {
+      "service": "karty",
+      "method": "POST",
+      "path": "/cards",
+      "spec": {
+        "auth": {"header": "x-api-key", "expected": "karty-klucz", "fail_code": "karty.denied"},
+        "negatives": [
+          {
+            "when": {
+              "src": "store",
+              "object": "klient",
+              "lookup_from": {"src": "body", "field": "customerId"},
+              "field": "status",
+              "op": "eq",
+              "value": "zablokowany"
+            },
+            "status": 422,
+            "code": "klient.zablokowany",
+            "message": "Klient zablokowany."
+          },
+          {
+            "when": {
+              "src": "store_sum",
+              "object": "karta",
+              "filter_field": "customerid",
+              "filter_from": {"src": "body", "field": "customerId"},
+              "field": "limit",
+              "add_from": {"src": "body", "field": "limit"},
+              "op": "gt",
+              "value": 50000
+            },
+            "status": 409,
+            "code": "karty.limit",
+            "message": "Suma limitów przekroczona."
+          }
+        ],
+        "behavior": {
+          "kind": "create",
+          "object": "karta",
+          "map": {
+            "numer": "{{request.body.number}}",
+            "limit": "{{request.body.limit}}",
+            "customerid": "{{request.body.customerId}}"
+          },
+          "conflict_status": 409,
+          "conflict_code": "karty.duplicate"
+        },
+        "success": {
+          "status": 201,
+          "body": {
+            "id": "{{record.id}}",
+            "number": "{{record.numer}}",
+            "limit": "{{record.limit}}"
+          }
+        },
+        "publish": {
+          "topic": "karta-operacje",
+          "queue": "karty-komunikaty",
+          "payload": {"typ": "karta_wydana", "numer": "{{record.numer}}"}
+        }
+      }
+    },
+    {
+      "service": "karty",
+      "method": "GET",
+      "path": "/cards",
+      "spec": {
+        "behavior": {"kind": "list", "object": "karta"},
+        "success": {"status": 200, "body": {"items": "{{record}}"}}
+      }
+    }
+  ],
+  "topics": ["karta-operacje"],
+  "queues": [{"slug": "karty-komunikaty", "name": "Komunikaty o kartach"}]
+}

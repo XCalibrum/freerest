@@ -1,0 +1,124 @@
+{
+  "system": {
+    "slug": "e2e-biuro",
+    "name": "Biuro obsługi klienta",
+    "folder": "Próba E2E",
+    "description": "Próba E2E z ABPM: SOAP. Zgłoszenie z biura idzie kopertą SOAP do odbiornika SOAP w ABPM."
+  },
+  "objects": [
+    {
+      "key": "e2e-zgloszenie",
+      "name": "Zgłoszenie klienta (Próba E2E)",
+      "folder": "Próba E2E",
+      "fields": [
+        {
+          "key": "klient",
+          "label": "Klient",
+          "required": true
+        },
+        {
+          "key": "temat",
+          "label": "Temat",
+          "required": true
+        },
+        {
+          "key": "opis",
+          "label": "Opis"
+        },
+        {
+          "key": "kanal",
+          "label": "Kanał",
+          "type": "choice",
+          "options": [
+            "REST",
+            "SOAP",
+            "Temat",
+            "Kolejka"
+          ]
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "choice",
+          "options": [
+            "nowe",
+            "przyjete",
+            "odrzucone"
+          ]
+        },
+        {
+          "key": "odpowiedz",
+          "label": "Odpowiedź ABPM"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "slug": "zgloszenia",
+      "type": "soap",
+      "delay": "50-150"
+    }
+  ],
+  "endpoints": [
+    {
+      "service": "zgloszenia",
+      "method": "POST",
+      "path": "ZarejestrujZgloszenie",
+      "spec": {
+        "summary": "Zarejestruj zgłoszenie z biura obsługi",
+        "params": [
+          {
+            "name": "klient",
+            "in": "body",
+            "required": true
+          },
+          {
+            "name": "temat",
+            "in": "body",
+            "required": true
+          },
+          {
+            "name": "opis",
+            "in": "body"
+          }
+        ],
+        "behavior": {
+          "kind": "create",
+          "object": "e2e-zgloszenie",
+          "map": {
+            "klient": "{{request.body.klient}}",
+            "temat": "{{request.body.temat}}",
+            "opis": "{{request.body.opis}}",
+            "kanal": "SOAP",
+            "status": "nowe"
+          }
+        },
+        "success": {
+          "status": 200,
+          "body": {
+            "korelacja": "{{record.id}}",
+            "status": "{{record.status}}"
+          }
+        },
+        "publish": {
+          "payload": {
+            "zrodlo": "SOAP",
+            "korelacja": "{{record.id}}",
+            "dane": {
+              "klient": "{{record.klient}}",
+              "temat": "{{record.temat}}",
+              "opis": "{{record.opis}}"
+            }
+          },
+          "webhook": {
+            "url": "http://localhost:8100/api/soap/USTAW-TOKEN-Z-ABPM",
+            "format": "soap",
+            "operation": "PrzyjmijZgloszenie",
+            "namespace": "urn:freerest:e2e"
+          }
+        }
+      }
+    }
+  ]
+}

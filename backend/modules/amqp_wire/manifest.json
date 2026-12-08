@@ -1,0 +1,17 @@
+{
+  "id": "R16",
+  "name": "amqp_wire",
+  "version": "0.2.1",
+  "status": "DONE",
+  "source": "nowy (D29)",
+  "provides": [
+    "AmqpWireServer (AMQP 0-9-1: connection/channel, exchange.declare/delete, queue.declare/bind/unbind/purge/delete, basic.qos/consume/cancel/publish/get/ack/nack/reject/recover, confirm.select, basic.return)",
+    "start_amqp/stop_amqp (lifespan aplikacji), amqp_status (URL albo błąd startu dla UI)"
+  ],
+  "requires": [
+    "R12",
+    "R01"
+  ],
+  "api_requires": [],
+  "tests": "pytest modules/amqp_wire"
+}

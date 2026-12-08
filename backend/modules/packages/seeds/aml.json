@@ -1,0 +1,42 @@
+{
+  "system": {
+    "slug": "aml",
+    "name": "AML",
+    "description": "Sprawdzenie transakcji AML: odmowa dla listy, rewizja po sufiksie, limit co 5. żądanie."
+  },
+  "objects": [],
+  "services": [{"slug": "aml", "type": "rest", "delay": "100"}],
+  "endpoints": [
+    {
+      "service": "aml",
+      "method": "POST",
+      "path": "/checks",
+      "spec": {
+        "params": [{"name": "pesel", "in": "body", "required": true}],
+        "every_nth": {"n": 5, "status": 429, "code": "aml.limit", "message": "Przekroczono limit żądań."},
+        "negatives": [
+          {
+            "when": {"src": "body", "field": "pesel", "op": "in", "value": ["47010112345", "99999999999"]},
+            "status": 200,
+            "code": "aml.odmowa",
+            "body": {"decision": "odmowa", "powod": "lista_sanekcyjna"}
+          },
+          {
+            "when": {"src": "body", "field": "pesel", "op": "suffix", "value": "9"},
+            "status": 200,
+            "code": "aml.rewizja",
+            "body": {"decision": "rewizja"}
+          }
+        ],
+        "success": {"status": 200, "body": {"decision": "akceptuj", "kwota": "{{request.body.amount}}"}},
+        "publish": {
+          "topic": "aml-decyzje",
+          "queue": "aml-kolejka",
+          "payload": {"decision": "akceptuj", "pesel": "{{request.body.pesel}}"}
+        }
+      }
+    }
+  ],
+  "topics": ["aml-decyzje"],
+  "queues": [{"slug": "aml-kolejka", "name": "Decyzje AML"}]
+}

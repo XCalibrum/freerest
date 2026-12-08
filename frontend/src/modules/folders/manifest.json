@@ -1,0 +1,24 @@
+{
+  "id": "F09",
+  "name": "folders",
+  "version": "0.4.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "FolderTile",
+    "FolderParentTile",
+    "FolderForm",
+    "FolderPicker",
+    "folderPath",
+    "useFolders",
+    "CHANNEL_TONE",
+    "typ Folder (z parent)"
+  ],
+  "requires": [
+    "F02"
+  ],
+  "api_requires": [
+    "R13 (/api/folders/**)"
+  ],
+  "tests": "frontend: npm run test"
+}

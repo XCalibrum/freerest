@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freerest-backend"
+version = "0.1.0"
+description = "freerest — mockowanie web serwisów dla testów integracyjnych (backend)"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi>=0.115",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "aiosqlite>=0.20",
+  "uvicorn>=0.32",
+  "httpx>=0.28",
+  "pyyaml>=6",
+  "defusedxml>=0.7",
+  "cryptography>=43",
+  "pyjwt>=2.9",
+  "aiokafka>=0.11",
+  "aio-pika>=9",
+  "lxml>=5",
+  "mcp>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-timeout>=2.3",
+  "ruff>=0.8",
+  "confluent-kafka>=2.6",
+  "pika>=1.3",
+  "types-PyYAML",
+  "types-defusedxml",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*", "modules*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests", "modules"]
+addopts = "-q"
+timeout = 60
+markers = [
+  "acceptance: scenariusze end-to-end W1-W7 (pytest -m acceptance)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "B008", "E501", "ASYNC109", "ASYNC110"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "modules", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S107"]

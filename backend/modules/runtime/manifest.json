@@ -1,0 +1,28 @@
+{
+  "id": "R07",
+  "name": "runtime",
+  "version": "0.13.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "render_template + Ctx (szablony z {{seq}}, {{random}} dla generatora)",
+    "handle_mock",
+    "CallLog",
+    "AccessLog",
+    "router /mock/** i /soap/**",
+    "GET /api/services/{id}/calls",
+    "GET /api/systems/{slug}/activity (kto się łączy: REST/SOAP + kanały)",
+    "stany awarii W5 (unavailable/timeout/reset/slow/error) per usługa i endpoint",
+    "record_access(session, system, kind, client, target, status): wpis „Kto się łączy” (używają łączniki R20)"
+  ],
+  "requires": [
+    "R05",
+    "R06",
+    "R11",
+    "R12"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/runtime"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "R03",
+  "name": "identity",
+  "version": "0.1.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "`Owned` (encja z id i owner_id), encja `User`",
+    "`current_user` (stub admin), `require(uprawnienie)` (stub przepuszcza)",
+    "`ADMIN_ID`"
+  ],
+  "requires": ["core (db)"],
+  "api_requires": [],
+  "tests": "pytest modules/identity"
+}

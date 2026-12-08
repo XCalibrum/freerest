@@ -1,0 +1,69 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Orders API", "version": "1.0" },
+  "host": "orders.example.com",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "bearer": { "type": "apiKey", "in": "header", "name": "Authorization" }
+  },
+  "paths": {
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "parameters": [{ "name": "customerId", "in": "query", "type": "string" }],
+        "responses": {
+          "200": { "description": "ok", "schema": { "type": "array", "items": { "$ref": "#/definitions/Order" } } }
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "security": [{ "bearer": [] }],
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Order" } }
+        ],
+        "responses": { "201": { "description": "ok", "schema": { "$ref": "#/definitions/Order" } } }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "operationId": "getOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "type": "string" }],
+        "responses": { "200": { "description": "ok", "schema": { "$ref": "#/definitions/Order" } } }
+      },
+      "patch": {
+        "operationId": "patchOrder",
+        "parameters": [
+          { "name": "orderId", "in": "path", "required": true, "type": "string" },
+          { "name": "body", "in": "body", "schema": { "$ref": "#/definitions/Order" } }
+        ],
+        "responses": { "200": { "description": "ok", "schema": { "$ref": "#/definitions/Order" } } }
+      },
+      "delete": {
+        "operationId": "cancelOrder",
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "type": "string" }],
+        "responses": { "204": { "description": "anulowano" } }
+      }
+    }
+  },
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "required": ["customerId", "amount"],
+      "properties": {
+        "id": { "type": "string", "readOnly": true },
+        "customerId": { "type": "string" },
+        "amount": { "type": "number", "format": "double" },
+        "paid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "items": { "type": "array", "items": { "$ref": "#/definitions/Item" } }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "properties": { "sku": { "type": "string" }, "qty": { "type": "integer" } }
+    }
+  }
+}

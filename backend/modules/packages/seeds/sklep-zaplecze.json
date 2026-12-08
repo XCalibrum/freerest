@@ -1,0 +1,513 @@
+{
+  "system": {
+    "slug": "sklep-zaplecze",
+    "name": "Sklep: zaplecze (przykład łącznika)",
+    "description": "Mocki ERP (REST) i księgowości (SOAP) oraz łącznik „sklep”: złożony mapping JSON dla zamówienia i XSLT dla faktury."
+  },
+  "objects": [],
+  "services": [
+    {
+      "slug": "erp",
+      "type": "rest"
+    },
+    {
+      "slug": "ksiegowosc",
+      "type": "soap"
+    }
+  ],
+  "endpoints": [
+    {
+      "service": "erp",
+      "method": "POST",
+      "path": "/orders",
+      "spec": {
+        "success": {
+          "status": 201,
+          "body": {
+            "documentId": "ERP-{{request.body.externalId}}",
+            "state": "NEW",
+            "buyer": "{{request.body.buyer.fullName}}"
+          }
+        }
+      }
+    },
+    {
+      "service": "ksiegowosc",
+      "method": "POST",
+      "path": "CreateInvoice",
+      "spec": {
+        "success": {
+          "status": 200,
+          "body": {
+            "invoiceNo": "FV/{{request.body.OrderNo}}",
+            "status": "ISSUED",
+            "gross": "{{request.body.Totals.Gross}}"
+          }
+        }
+      }
+    }
+  ],
+  "connectors": [
+    {
+      "slug": "sklep",
+      "name": "Sklep → ERP i księgowość",
+      "description": "Dwa systemy docelowe: zamówienie mapowane regułami, faktura przez XSLT.",
+      "folder": "",
+      "enabled": true,
+      "timeout_ms": 5000,
+      "exposed": {
+        "services": [
+          {
+            "id": "shop-api",
+            "slug": "api",
+            "name": "API sklepu",
+            "kind": "rest",
+            "operations": [
+              {
+                "id": "shop-order",
+                "name": "Nowe zamówienie",
+                "method": "POST",
+                "path": "/orders",
+                "query": [],
+                "request": {
+                  "orderNo": "A-1001",
+                  "createdAt": "2026-12-07T10:15:00",
+                  "customer": {
+                    "firstName": "Jan",
+                    "lastName": "Kowalski",
+                    "email": "  JAN.Kowalski@Example.com ",
+                    "segment": "VIP"
+                  },
+                  "delivery": {
+                    "method": "locker",
+                    "address": {
+                      "street": "Długa 5",
+                      "city": "Gdańsk",
+                      "zip": "80-001"
+                    }
+                  },
+                  "items": [
+                    {
+                      "sku": "kb-01",
+                      "name": "Klawiatura",
+                      "qty": "2",
+                      "price": "149,90",
+                      "tags": "biuro;usb"
+                    },
+                    {
+                      "sku": "ms-07",
+                      "name": "Mysz",
+                      "qty": "1",
+                      "price": "79,50",
+                      "tags": "biuro"
+                    }
+                  ]
+                },
+                "response": {
+                  "orderId": "ERP-A-1001",
+                  "status": "accepted",
+                  "message": "Zamówienie przyjęte dla JAN KOWALSKI."
+                },
+                "masked": [],
+                "errors": [
+                  {
+                    "id": "shop-erp-down",
+                    "name": "ERP niedostępny",
+                    "status": 502,
+                    "body": {
+                      "error": {
+                        "code": "shop.erp_unavailable",
+                        "message": "ERP chwilowo niedostępny."
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "shop-invoice",
+                "name": "Faktura do zamówienia",
+                "method": "POST",
+                "path": "/invoices",
+                "query": [],
+                "request": {
+                  "orderNo": "A-1001",
+                  "buyer": {
+                    "name": "Jan Kowalski",
+                    "nip": "5260001246"
+                  },
+                  "items": [
+                    {
+                      "name": "Klawiatura",
+                      "qty": 2,
+                      "net": 149.9,
+                      "vat": 23
+                    },
+                    {
+                      "name": "Książka",
+                      "qty": 1,
+                      "net": 40,
+                      "vat": 5
+                    }
+                  ]
+                },
+                "response": {
+                  "invoiceNumber": "FV/A-1001",
+                  "issued": true,
+                  "gross": 410.75
+                },
+                "masked": [],
+                "errors": [
+                  {
+                    "id": "shop-fin-down",
+                    "name": "Księgowość niedostępna",
+                    "status": 502,
+                    "body": {
+                      "error": {
+                        "code": "shop.accounting_unavailable",
+                        "message": "Księgowość chwilowo niedostępna."
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "systems": [
+          {
+            "id": "erp-sys",
+            "name": "ERP",
+            "base_url": "http://localhost:8300/mock/sklep-zaplecze"
+          },
+          {
+            "id": "fin-sys",
+            "name": "Księgowość",
+            "base_url": "http://localhost:8300/soap/sklep-zaplecze"
+          }
+        ],
+        "services": [
+          {
+            "id": "erp-svc",
+            "system": "erp-sys",
+            "slug": "erp",
+            "name": "Zamówienia ERP",
+            "kind": "rest",
+            "base_url": "/erp",
+            "headers": {},
+            "operations": [
+              {
+                "id": "erp-order",
+                "name": "POST /orders",
+                "method": "POST",
+                "path": "/orders",
+                "query": [],
+                "request": {
+                  "externalId": "A-1001",
+                  "orderDate": "07.12.2026",
+                  "buyer": {
+                    "fullName": "JAN KOWALSKI",
+                    "email": "jan.kowalski@example.com",
+                    "priority": 1
+                  },
+                  "shipTo": {
+                    "line": "Długa 5, 80-001 Gdańsk",
+                    "postalCode": "80001",
+                    "carrier": "PACZKOMAT"
+                  },
+                  "lines": [
+                    {
+                      "position": 0,
+                      "code": "KB-01",
+                      "description": "Klawiatura",
+                      "quantity": 2,
+                      "unitPrice": 149.9,
+                      "labels": [
+                        "biuro",
+                        "usb"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "channel": "WEB",
+                    "segment": "VIP"
+                  }
+                },
+                "response": {
+                  "documentId": "ERP-A-1001",
+                  "state": "NEW",
+                  "buyer": "JAN KOWALSKI"
+                },
+                "masked": [],
+                "errors": []
+              }
+            ]
+          },
+          {
+            "id": "fin-svc",
+            "system": "fin-sys",
+            "slug": "faktury",
+            "name": "Faktury (SOAP)",
+            "kind": "soap",
+            "url": "/ksiegowosc",
+            "namespace": "urn:sklep:ksiegowosc",
+            "soap_version": "1.1",
+            "operations": [
+              {
+                "id": "fin-invoice",
+                "name": "CreateInvoice",
+                "operation": "CreateInvoice",
+                "action": "",
+                "request": null,
+                "response": {
+                  "invoiceNo": "FV/A-1001",
+                  "status": "ISSUED",
+                  "gross": "410.75"
+                },
+                "masked": [],
+                "errors": []
+              }
+            ]
+          }
+        ]
+      },
+      "routes": [
+        {
+          "exposed_op": "shop-order",
+          "target_op": "erp-order",
+          "request_mapping": [
+            {
+              "target": "body.externalId",
+              "source": "request.body.orderNo"
+            },
+            {
+              "target": "body.orderDate",
+              "source": "request.body.createdAt",
+              "transform": [
+                {
+                  "name": "date_format",
+                  "args": {
+                    "from": "iso",
+                    "to": "dd.MM.yyyy"
+                  }
+                }
+              ]
+            },
+            {
+              "target": "body.buyer.fullName",
+              "source": [
+                "request.body.customer.firstName",
+                "request.body.customer.lastName"
+              ],
+              "transform": [
+                {
+                  "name": "concat",
+                  "args": {
+                    "sep": " "
+                  }
+                },
+                {
+                  "name": "upper"
+                }
+              ]
+            },
+            {
+              "target": "body.buyer.email",
+              "source": "request.body.customer.email",
+              "transform": [
+                {
+                  "name": "trim"
+                },
+                {
+                  "name": "lower"
+                }
+              ]
+            },
+            {
+              "target": "body.buyer.priority",
+              "source": "request.body.customer.segment",
+              "transform": [
+                {
+                  "name": "lookup",
+                  "args": {
+                    "table": {
+                      "VIP": 1,
+                      "STANDARD": 3
+                    },
+                    "fallback": 5
+                  }
+                }
+              ]
+            },
+            {
+              "target": "body.shipTo.line",
+              "template": "{{request.body.delivery.address.street}}, {{request.body.delivery.address.zip}} {{request.body.delivery.address.city}}"
+            },
+            {
+              "target": "body.shipTo.postalCode",
+              "source": "request.body.delivery.address.zip",
+              "transform": [
+                {
+                  "name": "template",
+                  "args": {
+                    "expr": "{{value}}"
+                  }
+                },
+                {
+                  "name": "split",
+                  "args": {
+                    "sep": "-"
+                  }
+                },
+                {
+                  "name": "concat"
+                }
+              ]
+            },
+            {
+              "target": "body.shipTo.carrier",
+              "source": "request.body.delivery.method",
+              "transform": [
+                {
+                  "name": "lookup",
+                  "args": {
+                    "table": {
+                      "locker": "PACZKOMAT",
+                      "courier": "KURIER"
+                    },
+                    "fallback": "ODBIOR"
+                  }
+                }
+              ]
+            },
+            {
+              "foreach": {
+                "source": "request.body.items",
+                "target": "body.lines",
+                "rules": [
+                  {
+                    "target": "position",
+                    "template": "{{index}}"
+                  },
+                  {
+                    "target": "code",
+                    "source": "item.sku",
+                    "transform": [
+                      {
+                        "name": "upper"
+                      }
+                    ]
+                  },
+                  {
+                    "target": "description",
+                    "source": "item.name"
+                  },
+                  {
+                    "target": "quantity",
+                    "source": "item.qty",
+                    "transform": [
+                      {
+                        "name": "to_number"
+                      }
+                    ]
+                  },
+                  {
+                    "target": "unitPrice",
+                    "source": "item.price",
+                    "transform": [
+                      {
+                        "name": "to_number"
+                      }
+                    ]
+                  },
+                  {
+                    "target": "labels",
+                    "source": "item.tags",
+                    "transform": [
+                      {
+                        "name": "split",
+                        "args": {
+                          "sep": ";"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "target": "body.meta.channel",
+              "const": "WEB"
+            },
+            {
+              "target": "body.meta.segment",
+              "source": "request.body.customer.segment",
+              "transform": [
+                {
+                  "name": "default",
+                  "args": {
+                    "value": "STANDARD"
+                  }
+                }
+              ]
+            }
+          ],
+          "response_mapping": [
+            {
+              "target": "orderId",
+              "source": "response.body.documentId"
+            },
+            {
+              "target": "status",
+              "source": "response.body.state",
+              "transform": [
+                {
+                  "name": "lookup",
+                  "args": {
+                    "table": {
+                      "NEW": "accepted"
+                    },
+                    "fallback": "pending"
+                  }
+                }
+              ]
+            },
+            {
+              "target": "message",
+              "template": "Zamówienie przyjęte dla {{response.body.buyer}}."
+            }
+          ],
+          "errors": [
+            {
+              "source": "connection",
+              "target": "shop-erp-down",
+              "mapping": []
+            }
+          ]
+        },
+        {
+          "exposed_op": "shop-invoice",
+          "target_op": "fin-invoice",
+          "request_mapping": [],
+          "response_mapping": [],
+          "request_xslt": {
+            "name": "faktura-zadanie.xsl",
+            "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Żądanie: JSON sklepu (jako XML <request><body>) → koperta księgowości.\n     Pozycje najpierw do zmiennej, sumy liczone z niej (exsl:node-set). -->\n<xsl:stylesheet version=\"1.0\"\n    xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"\n    xmlns:exsl=\"http://exslt.org/common\"\n    xmlns:f=\"urn:sklep:ksiegowosc\"\n    exclude-result-prefixes=\"exsl\">\n\n  <xsl:template match=\"/request/body\">\n    <xsl:variable name=\"lines\">\n      <xsl:for-each select=\"items\">\n        <f:Line nr=\"{position()}\">\n          <f:Name><xsl:value-of select=\"name\"/></f:Name>\n          <f:Qty><xsl:value-of select=\"qty\"/></f:Qty>\n          <f:VatRate><xsl:value-of select=\"vat\"/></f:VatRate>\n          <f:Net><xsl:value-of select=\"format-number(qty * net, '0.00')\"/></f:Net>\n          <f:Vat><xsl:value-of select=\"format-number(qty * net * vat div 100, '0.00')\"/></f:Vat>\n        </f:Line>\n      </xsl:for-each>\n    </xsl:variable>\n    <xsl:variable name=\"all\" select=\"exsl:node-set($lines)/f:Line\"/>\n\n    <f:CreateInvoice>\n      <f:OrderNo><xsl:value-of select=\"orderNo\"/></f:OrderNo>\n      <f:Buyer taxId=\"{buyer/nip}\">\n        <xsl:value-of select=\"translate(buyer/name,\n            'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')\"/>\n      </f:Buyer>\n      <f:Lines>\n        <xsl:copy-of select=\"$all\"/>\n      </f:Lines>\n      <f:Totals>\n        <f:Net><xsl:value-of select=\"format-number(sum($all/f:Net), '0.00')\"/></f:Net>\n        <f:Vat><xsl:value-of select=\"format-number(sum($all/f:Vat), '0.00')\"/></f:Vat>\n        <f:Gross><xsl:value-of select=\"format-number(sum($all/f:Net) + sum($all/f:Vat), '0.00')\"/></f:Gross>\n      </f:Totals>\n    </f:CreateInvoice>\n  </xsl:template>\n</xsl:stylesheet>\n"
+          },
+          "response_xslt": {
+            "name": "faktura-odpowiedz.xsl",
+            "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Odpowiedź: element z Body koperty SOAP → XML zamieniany na JSON.\n     Atrybut json=\"number|boolean|array\" ustala typ pola. -->\n<xsl:stylesheet version=\"1.0\"\n    xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"\n    xmlns:r=\"urn:freerest\"\n    exclude-result-prefixes=\"r\">\n\n  <xsl:template match=\"/r:CreateInvoiceResponse\">\n    <result>\n      <invoiceNumber><xsl:value-of select=\"r:invoiceNo\"/></invoiceNumber>\n      <issued json=\"boolean\"><xsl:value-of select=\"r:status = 'ISSUED'\"/></issued>\n      <gross json=\"number\"><xsl:value-of select=\"r:gross\"/></gross>\n    </result>\n  </xsl:template>\n</xsl:stylesheet>\n"
+          },
+          "errors": [
+            {
+              "source": "connection",
+              "target": "shop-fin-down",
+              "mapping": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

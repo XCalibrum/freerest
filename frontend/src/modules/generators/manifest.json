@@ -1,0 +1,11 @@
+{
+  "id": "F10",
+  "name": "generators",
+  "version": "0.2.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": ["GeneratorCard (object = obiekt kanału)", "RecordPicker", "typ GeneratorRun"],
+  "requires": ["F02"],
+  "api_requires": ["R14 (/api/generators/**)"],
+  "tests": "frontend: npm run test"
+}

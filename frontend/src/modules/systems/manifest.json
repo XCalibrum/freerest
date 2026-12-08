@@ -1,0 +1,28 @@
+{
+  "id": "F04",
+  "name": "systems",
+  "version": "0.20.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "SystemsListPage",
+    "SystemDetailPage",
+    "ServiceDetailPage",
+    "EndpointEditor",
+    "Tester",
+    "useSystems",
+    "typy SystemDef/Service/Endpoint/ChannelDef/Access/ActivityItem",
+    "FaultCard (W5)"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F09",
+    "F16"
+  ],
+  "api_requires": [
+    "R06 (/api/systems/**, /api/services/**, /api/endpoints/**, /api/systems/{ref}/access)",
+    "R07 (/mock/**, /soap/**, /api/systems/{slug}/activity)"
+  ],
+  "tests": "frontend: npm run test"
+}

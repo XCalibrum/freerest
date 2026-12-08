@@ -1,0 +1,108 @@
+{
+  "system": {
+    "slug": "klienty",
+    "name": "Klienci",
+    "description": "Rejestr klientów: utworzenie, podgląd, lista i blokada."
+  },
+  "objects": [
+    {
+      "key": "klient",
+      "name": "Klient",
+      "fields": [
+        {"key": "imie", "label": "Imię", "required": true},
+        {"key": "nazwisko", "label": "Nazwisko", "required": true},
+        {"key": "pesel", "label": "PESEL", "required": true, "unique": true, "masked": true},
+        {"key": "status", "label": "Status", "type": "choice", "options": ["aktywny", "zablokowany"]}
+      ]
+    }
+  ],
+  "services": [{"slug": "klienty", "type": "rest", "delay": "50"}],
+  "endpoints": [
+    {
+      "service": "klienty",
+      "method": "POST",
+      "path": "/customers",
+      "spec": {
+        "auth": {"header": "x-api-key", "expected": "klienty-klucz", "fail_code": "klienty.denied"},
+        "behavior": {
+          "kind": "create",
+          "object": "klient",
+          "map": {
+            "imie": "{{request.body.firstName}}",
+            "nazwisko": "{{request.body.lastName}}",
+            "pesel": "{{request.body.pesel}}",
+            "status": "aktywny"
+          },
+          "conflict_status": 409,
+          "conflict_code": "klienty.duplicate"
+        },
+        "success": {"status": 201, "body": {"id": "{{record.id}}", "status": "{{record.status}}"}},
+        "publish": {
+          "topic": "klient-operacje",
+          "queue": "klienty-komunikaty",
+          "payload": {"typ": "utworzono", "id": "{{record.id}}"}
+        }
+      }
+    },
+    {
+      "service": "klienty",
+      "method": "GET",
+      "path": "/customers/{id}",
+      "spec": {
+        "auth": {"header": "x-api-key", "expected": "klienty-klucz", "fail_code": "klienty.denied"},
+        "behavior": {"kind": "get", "id": "{{request.path.id}}"},
+        "success": {
+          "status": 200,
+          "body": {
+            "firstName": "{{record.imie}}",
+            "lastName": "{{record.nazwisko}}",
+            "status": "{{record.status}}"
+          }
+        }
+      }
+    },
+    {
+      "service": "klienty",
+      "method": "GET",
+      "path": "/customers",
+      "spec": {
+        "auth": {"header": "x-api-key", "expected": "klienty-klucz", "fail_code": "klienty.denied"},
+        "behavior": {"kind": "list", "object": "klient"},
+        "success": {"status": 200, "body": {"items": "{{record}}"}}
+      }
+    },
+    {
+      "service": "klienty",
+      "method": "PATCH",
+      "path": "/customers/{id}/block",
+      "spec": {
+        "auth": {"header": "x-api-key", "expected": "klienty-klucz", "fail_code": "klienty.denied"},
+        "behavior": {
+          "kind": "set_field",
+          "object": "klient",
+          "id": "{{request.path.id}}",
+          "field": "status",
+          "value": "zablokowany",
+          "if_already": {
+            "status": 409,
+            "code": "klienty.juz_zablokowany",
+            "message": "Klient już zablokowany."
+          }
+        },
+        "success": {"status": 200, "body": {"status": "{{record.status}}"}}
+      }
+    }
+  ],
+  "topics": ["klient-operacje"],
+  "queues": [{"slug": "klienty-komunikaty", "name": "Komunikaty o klientach"}],
+  "records": [
+    {
+      "object": "klient",
+      "data": {"imie": "Jan", "nazwisko": "Kowalski", "pesel": "47010112345", "status": "aktywny"}
+    },
+    {
+      "object": "klient",
+      "data": {"imie": "Anna", "nazwisko": "Nowak", "pesel": "58020267890", "status": "aktywny"}
+    }
+  ]
+}

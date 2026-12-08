@@ -1,0 +1,15 @@
+{
+  "id": "R04",
+  "name": "audit",
+  "version": "0.1.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "`log_action(session, action, details)`, `recent(session, limit)`",
+    "encja `AuditLog`",
+    "API: GET /api/audit"
+  ],
+  "requires": ["R03"],
+  "api_requires": ["R03 (current_user)"],
+  "tests": "pytest modules/audit"
+}

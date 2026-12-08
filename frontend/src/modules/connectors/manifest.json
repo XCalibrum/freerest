@@ -1,0 +1,26 @@
+{
+  "id": "F13",
+  "name": "connectors",
+  "version": "1.5.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "ConnectorsListPage",
+    "ConnectorPage",
+    "OperationPage",
+    "RoutePage",
+    "Connector, Contract, Route, Rule"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F12",
+    "F16"
+  ],
+  "api_requires": [
+    "R20 (/api/connectors/**)",
+    "R19 (/api/mapping/**)",
+    "R13 (/api/folders?kind=connector)"
+  ],
+  "tests": "frontend: npm run test"
+}

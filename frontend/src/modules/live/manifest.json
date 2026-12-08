@@ -1,0 +1,11 @@
+{
+  "id": "F15",
+  "name": "live",
+  "version": "0.3.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": ["LivePage", "mergeEntries", "matchesEntry", "tLogMessage", "typ LiveEntry"],
+  "requires": ["F01", "F02"],
+  "api_requires": ["R21 (/api/live/stream)", "R11 (/api/topics)", "R12 (/api/queues)"],
+  "tests": "frontend: npm run test"
+}

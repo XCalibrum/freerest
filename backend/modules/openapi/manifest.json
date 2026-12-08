@@ -1,0 +1,20 @@
+{
+  "id": "R08",
+  "name": "openapi",
+  "version": "0.5.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "detect_format/parse_definition/preview/import_definition",
+    "convert (OpenAPI 3.x, Swagger 2.0), convert_wsdl (WSDL 1.1), convert_asyncapi (AsyncAPI 2.x/3.0)",
+    "operation_schemas(definition): schematy żądania i odpowiedzi per operacja (OpenAPI, WSDL, AsyncAPI)",
+    "API /api/openapi/preview, /api/openapi/import"
+  ],
+  "requires": [
+    "R10"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/openapi"
+}

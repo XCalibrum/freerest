@@ -1,0 +1,17 @@
+{
+  "id": "R22",
+  "name": "mcp_server",
+  "version": "0.4.1",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "system_tools(session, system): narzędzia MCP z endpointów, operacji SOAP, tematów i kolejek systemu",
+    "McpTool",
+    "connector_tools(conn): narzędzia z połączonych operacji B; POST /mcp/connector/{slug}",
+    "mount(app): POST /mcp/system/{slug} (Streamable HTTP, bezstanowo)",
+    "GET /api/mcp/{system|connector}/{slug}: {enabled, url, groups[] {key, label, kind, enabled, tools[]}, headers[] {name, values[]}}"
+  ],
+  "requires": ["R06", "R07", "R09", "R11", "R12", "R19", "R20"],
+  "api_requires": ["R03 (current_user)"],
+  "tests": "pytest modules/mcp_server"
+}

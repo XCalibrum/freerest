@@ -1,0 +1,22 @@
+{
+  "id": "F03",
+  "name": "objects",
+  "version": "0.16.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "ObjectsListPage",
+    "ObjectFormPage",
+    "ObjectDetailPage",
+    "ObjectRecordsPage (tabela rekordów z paginacją i walidacją per pole; referencja jako lookup)"
+  ],
+  "requires": [
+    "F01",
+    "F02",
+    "F09"
+  ],
+  "api_requires": [
+    "R05 (/api/objects/**)"
+  ],
+  "tests": "frontend: npm run test"
+}

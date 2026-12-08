@@ -1,0 +1,26 @@
+{
+  "id": "R19",
+  "name": "mapping",
+  "version": "0.4.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "apply_mapping(rules, ctx), MappingError",
+    "get_path/set_path/parse/MISSING",
+    "schema_tree/tree_dicts/walk/Node, infer_schema",
+    "TRANSFORMS/catalog/apply_transforms/TransformError, render",
+    "coverage/validate_rules/mapped_targets",
+    "sources: list_operations/from_definition/from_endpoint/from_object/from_sample/parse_sample",
+    "API /api/mapping/** (transforms, tree, operations, schema/from-*, preview)"
+  ],
+  "requires": [
+    "R01",
+    "R05",
+    "R06",
+    "R08"
+  ],
+  "api_requires": [
+    "R03 (current_user)"
+  ],
+  "tests": "pytest modules/mapping"
+}
