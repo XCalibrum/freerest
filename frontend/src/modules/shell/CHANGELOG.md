@@ -1,5 +1,9 @@
 # CHANGELOG — shell
 
+## 0.10.0
+- Nowe logo FreeRest z pakietu `calibrum-logo/freerest-logo`: `LogoMark` w menu renderuje `public/brand/freerest-app-icon.svg` zamiast wcześniejszego inline-SVG (API komponentu bez zmian).
+- Favicon i apple-touch-icon wskazują na `public/brand/freerest-favicon.ico` / `freerest-app-icon.png` (wcześniej favicon był inline data-URI w `index.html`).
+
 ## 0.9.0
 - `SettingsPage({ extra })`: miejsce na karty modułów (z `App` trafia tam `BrokersCard`).
 - Kolejność sekcji menu: **Usługi**, **Brokerzy**, **Integrator**, **System** (ostatnia); „Paczki” przeniesione z sekcji Usługi do System (Ustawienia, Na żywo, Paczki).

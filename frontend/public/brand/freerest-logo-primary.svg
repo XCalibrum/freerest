@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="360" viewBox="0 0 1320 360" role="img" aria-label="freerest API and broker mocks logo">
+ <g transform="translate(54 75) scale(2.1)"><rect x="5" y="5" width="90" height="90" rx="25" fill="none" stroke="#dadce0" stroke-width="2.5"/><g fill="none" stroke="#1967d2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M43 32 30 50l13 18M57 32l13 18-13 18M43 50h6M51 50h6"/></g><circle cx="50" cy="50" r="5.5" fill="#1967d2"/></g>
+ <text x="325" y="220" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="124" font-weight="700" letter-spacing="-4" fill="#192536">freerest</text>
+ <rect x="330" y="237" width="157" height="10" rx="5" fill="#1967d2"/>
+ <text x="330" y="310" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" letter-spacing="2" fill="#606f82">API  ·  BROKER MOCKS</text>
+</svg>

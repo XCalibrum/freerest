@@ -64,27 +64,18 @@ export const NAV_SECTIONS: MenuSection[] = [
 /** Płaska lista pozycji (spójne z poprzednim kontraktem `NAV_ITEMS`). */
 export const NAV_ITEMS: MenuItem[] = NAV_SECTIONS.flatMap((s) => s.items);
 
-/** Znak aplikacji: klamry z kropką. Dekoracyjny, nazwę podaje napis obok. */
+/** Znak aplikacji: nowe logo FreeRest (klamry REST z węzłem). Dekoracyjny, nazwę podaje napis obok. */
 export function LogoMark({ size = 26 }: { size?: number }) {
   return (
-    <svg
+    <img
+      src="/brand/freerest-app-icon.svg"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      alt=""
       aria-hidden="true"
-      focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0 text-accent"
-    >
-      <rect x="1.1" y="1.1" width="29.8" height="29.8" rx="9" stroke="rgb(var(--c-line))" />
-      <path d="M13 10 8 16l5 6" />
-      <path d="M19 10l5 6-5 6" />
-      <circle cx="16" cy="16" r="1.4" fill="currentColor" stroke="none" />
-    </svg>
+      className="shrink-0 select-none"
+      draggable={false}
+    />
   );
 }
 
