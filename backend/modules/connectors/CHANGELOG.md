@@ -1,5 +1,8 @@
 # CHANGELOG — connectors
 
+## 1.4.0
+- Operacja ma opcjonalne pole `description` (do czego służy).
+
 ## 1.3.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 

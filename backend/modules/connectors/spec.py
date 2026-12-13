@@ -1,6 +1,6 @@
 """Walidacja i normalizacja łącznika: usługi i operacje B i C, połączenia. Błędy jako ``issues`` „pole: powód”.
 
-Usługa: ``{id, slug, name, kind, ...konfiguracja rodzaju, operations[]}``. Operacja: ``{id, name, ...pola
+Usługa: ``{id, slug, name, kind, ...konfiguracja rodzaju, operations[]}``. Operacja: ``{id, name, description?, ...pola
 rodzaju, request, response, errors[]}``. ``request``/``response``/``errors[].body`` to przykłady JSON, z których
 edytor mappingu wylicza drzewa pól (bez osobnych schematów)."""
 
@@ -109,6 +109,8 @@ def _operation(
     kind: str, side: str, raw: dict[str, Any], issues: list[str], where: str
 ) -> dict[str, Any]:
     op: dict[str, Any] = {"id": _str(raw, "id") or new_id(), "name": _str(raw, "name")}
+    if _str(raw, "description"):  # do czego służy operacja: także opis narzędzia MCP
+        op["description"] = _str(raw, "description")
     if kind == "rest":
         method = _str(raw, "method", "POST").upper()
         if method not in METHODS:

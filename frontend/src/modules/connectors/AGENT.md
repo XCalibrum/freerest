@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 1.5.0 · **Źródło:** nowy (D38)
+**wersja kontraktu:** 1.6.0 · **Źródło:** nowy (D38)
 
 ## (a) Cel
 Zakładka Łącznik (`/lacznik`): lista łączników, tablica łącznika („Wystawiasz” ↔ „System docelowy”), edytor operacji i ekran połączenia.

@@ -52,7 +52,9 @@ def _tool(conn: ConnectorDef, svc: dict[str, Any], op: dict[str, Any]) -> McpToo
     name = str(op.get("name") or "")
     return McpTool(
         name=clean(str(svc["slug"]), suffix),
-        description=describe(name if name != label else "", conn.description, label),
+        description=describe(
+            name if name != label else "", op.get("description") or conn.description, label
+        ),
         input_schema=schema,
         kind=kind,
         group=f"service:{svc['id']}",

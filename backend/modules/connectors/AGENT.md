@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 1.3.0 · **Źródło:** nowy (D31, D32, D36–D38)
+**wersja kontraktu:** 1.4.0 · **Źródło:** nowy (D31, D32, D36–D38)
 
 ## (a) Cel
 Łącznik (D38): para systemów. System A woła operację, którą **wystawiasz** (B, freerest), B mapuje żądanie, woła operację
@@ -23,7 +23,7 @@
     B kafka/rabbit: `correlation {header|field}`; operacja `topic`/`reply_topic` albo `queue`/`reply_queue`.
   - C rest: `base_url` (pusty albo względny = od adresu systemu), `headers`; operacja `method`, `path`, `query[]`. C soap: `url`, `namespace`, `soap_version`; operacja `operation`, `action`.
     C kafka: `internal`/`bootstrap`, `headers`; operacja `topic`, `key`, `reply_topic`. C rabbit: `internal`/`url`; operacja `exchange`, `routing_key`, `reply_queue`.
-  - Operacja: `request`, `response` (przykłady JSON), `errors[] {id, name, status, body, fault_code?}` (B: kod HTTP; C: „404”, „4xx”, „500-503”), `masked[]`.
+  - Operacja: `description` (opcjonalny, trafia do opisu narzędzia MCP), `request`, `response` (przykłady JSON), `errors[] {id, name, status, body, fault_code?}` (B: kod HTTP; C: „404”, „4xx”, „500-503”), `masked[]`.
 - `routes[]`: jedno połączenie na operację B `{exposed_op, target_op, request_mapping, response_mapping, errors[] {source, target, mapping, retry?}}`.
   Połączenia do usuniętych operacji i mapowania nieistniejących błędów znikają przy zapisie.
 - Pola mappingu (`shapes.py`) z przykładów (`infer_schema`): źródło żądania `request.{body,path,query}`, cel `{body, path, query}` (parametry ścieżki C

@@ -1,5 +1,8 @@
 # CHANGELOG — connectors (frontend)
 
+## 1.6.0 (2026-12-13)
+- Opis operacji w edytorze i pod nazwą na tablicy.
+
 ## 1.5.0 (2026-12-08)
 - Lista łączników: „Importuj łącznik” (plik z „Eksportuj” albo wklejony JSON), ostrzeżenia o brakujących poświadczeniach.
 

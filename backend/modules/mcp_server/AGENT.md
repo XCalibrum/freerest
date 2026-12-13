@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.4.0 · **Źródło:** nowy (D41)
+**wersja kontraktu:** 0.4.2 · **Źródło:** nowy (D41)
 
 ## (a) Cel
 Systemy i łączniki freerest jako serwery MCP dla agentów AI.

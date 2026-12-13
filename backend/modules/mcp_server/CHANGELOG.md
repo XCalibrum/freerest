@@ -1,5 +1,8 @@
 # CHANGELOG — mcp_server
 
+## 0.4.2
+- Opis narzędzia łącznika bierze opis operacji; bez niego, jak dotąd, opis łącznika.
+
 ## 0.4.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 

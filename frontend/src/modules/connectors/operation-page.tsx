@@ -120,6 +120,14 @@ export function OperationPage() {
         <Card title={t("conn.operation")} collapsible storageKey={`conn.op.${op.id}.operation`}>
           <div className="grid gap-3">
             <TextField label={t("conn.operationName")} value={op.name} onCommit={(name) => void save({ ...op, name })} />
+            <TextField
+              label={t("conn.operationDescription")}
+              value={op.description ?? ""}
+              multiline
+              rows={2}
+              hint={t(`conn.operationDescription.${side}`)}
+              onCommit={(description) => void save({ ...op, description: description.trim() })}
+            />
             <ConfigFields cfg={op} fields={OPERATION_FIELDS[side][service.kind]} onSave={(o) => void save(o)} onBadJson={bad} />
             {address && (
               <div className="grid gap-1 border-t border-line pt-3 text-sm">

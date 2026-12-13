@@ -6,7 +6,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.core import outbound
-from modules.mcp_server.tests.mcp_client import connect
+from tests.mcp_client import connect
 
 URL = "/mcp/connector/crm"
 KEY = {"x-crm-key": "sf-123"}
@@ -171,3 +171,13 @@ async def test_wylaczona_usluga_lacznika(crm: AsyncClient) -> None:
     assert names == {"ws_CreateCustomer", "kolejka_crm-in"}
     copy = (await crm.post("/api/connectors/crm/duplicate")).json()
     assert copy["mcp_excluded"] == [rest]
+
+
+async def test_opis_operacji_w_narzedziu(crm: AsyncClient) -> None:
+    exposed = (await crm.get("/api/connectors/crm")).json()["exposed"]
+    exposed["services"][0]["operations"][0]["description"] = "Zakłada klienta w banku."
+    saved = await crm.patch("/api/connectors/crm", json={"exposed": exposed})
+    assert saved.status_code == 200, saved.text
+    async with connect(crm, URL) as mcp:
+        tools = {t.name: t for t in (await mcp.list_tools()).tools}
+    assert "Zakłada klienta w banku" in tools[REST_TOOL].description

@@ -1,7 +1,7 @@
 {
   "id": "R22",
   "name": "mcp_server",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "status": "DONE",
   "source": "nowy",
   "provides": [

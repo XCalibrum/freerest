@@ -6,7 +6,7 @@ import pytest
 from httpx import AsyncClient
 from mcp.shared.exceptions import MCPError
 
-from modules.mcp_server.tests.mcp_client import connect
+from tests.mcp_client import connect
 
 URL = "/mcp/system/kamienica"
 CALL = "domofon_post_flats_flat_calls"

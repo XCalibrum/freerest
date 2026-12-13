@@ -140,6 +140,11 @@ function OperationRow(props: Linking & {
           {op.name}
         </RouterLink>
         <span className="block truncate font-mono text-xs text-muted">{label !== op.name ? label : ""}</span>
+        {op.description && (
+          <span title={op.description} className="line-clamp-2 text-xs text-muted">
+            {op.description}
+          </span>
+        )}
         {linked && <span className="block truncate text-xs text-muted md:hidden">→ {linked.op.name}</span>}
       </div>
       {exposed &&

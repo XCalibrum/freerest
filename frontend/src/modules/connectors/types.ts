@@ -27,6 +27,7 @@ export type ErrorDef = { id: string; name: string; status: string; body: unknown
 export type Operation = Record<string, unknown> & {
   id: string;
   name: string;
+  description?: string;
   request?: unknown;
   response?: unknown;
   errors: ErrorDef[];
