@@ -1,0 +1,11 @@
+{
+  "id": "F17",
+  "name": "agent",
+  "version": "0.3.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": ["AgentPage", "AgentSettingsCard"],
+  "requires": ["F02"],
+  "api_requires": ["R24 (/api/agent/**)"],
+  "tests": "frontend: npm run test"
+}

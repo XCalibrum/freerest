@@ -245,6 +245,8 @@ export const EN: Record<string, string> = {
   "nav.section.services": "Services",
   "nav.section.system": "System",
   "nav.settings": "Settings",
+  "nav.agent": "AI agent",
+  "nav.section.agent": "Assistant",
   "nav.systems": "Systems",
   "nav.topics": "Topics",
   "nav.trail": "Breadcrumbs",

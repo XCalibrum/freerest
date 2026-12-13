@@ -14,6 +14,7 @@ import { CredentialsPage } from "./modules/credentials";
 import { MapperPage } from "./modules/mapper";
 import { LivePage } from "./modules/live";
 import { McpServersList } from "./modules/mcp";
+import { AgentPage, AgentSettingsCard } from "./modules/agent";
 
 export default function App() {
   return (
@@ -48,7 +49,20 @@ export default function App() {
         <Route path="/lacznik/:slug/polaczenie/:opId/mapowanie/blad/:ruleIdx" element={<MapperPage />} />
         <Route path="/lacznik/:slug/polaczenie/:opId/mapowanie/:side" element={<MapperPage />} />
         <Route path="/import" element={<OpenApiImportPage />} />
-        <Route path="/ustawienia" element={<SettingsPage extra={<BrokersCard extra={<McpServersList />} />} />} />
+        <Route path="/agent/:id?" element={<AgentPage />} />
+        <Route
+          path="/ustawienia"
+          element={
+            <SettingsPage
+              extra={
+                <div className="grid gap-4">
+                  <BrokersCard extra={<McpServersList />} />
+                  <AgentSettingsCard />
+                </div>
+              }
+            />
+          }
+        />
       </Routes>
     </AppShell>
   );

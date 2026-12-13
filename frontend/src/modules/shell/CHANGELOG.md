@@ -1,5 +1,8 @@
 # CHANGELOG — shell
 
+## 0.13.0
+- Menu: sekcja „Asystent” z pozycją „Agent AI”.
+
 ## 0.12.0
 - Numer wersji na dole menu i karta „O programie” w Ustawieniach (wersja, historia zmian, licencja) z `GET /api/about`.
 

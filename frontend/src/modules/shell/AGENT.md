@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.12.0 · **Źródło:** nowy
+**wersja kontraktu:** 0.13.0 · **Źródło:** nowy
 
 ## (a) Cel
 Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny i tryb zaawansowany.
@@ -13,7 +13,7 @@ Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny 
 ## (c) Jak działa
 1. Stan `advanced`, `dark` i widoczności opcjonalnych pozycji menu (`showOptional`) w kontekście, zapisane w `localStorage`.
 2. `AdvancedOnly` ukrywa dzieci, gdy tryb zaawansowany wyłączony.
-3. Menu w sekcjach `NAV_SECTIONS` (Usługi, Brokerzy, Integrator, System) stoi po lewej: zwinięte do samych ikon (`w-14`, tytuły sekcji zastępuje linia), rozwinięte z opisem (`w-56`), stan w `localStorage`. `NAV_ITEMS` = płaska lista pozycji.
+3. Menu w sekcjach `NAV_SECTIONS` (Usługi, Brokerzy, Integrator, Asystent, System) stoi po lewej: zwinięte do samych ikon (`w-14`, tytuły sekcji zastępuje linia), rozwinięte z opisem (`w-56`), stan w `localStorage`. `NAV_ITEMS` = płaska lista pozycji.
 4. Poniżej 768 px szyna schodzi do szuflady, otwieranej znakiem menu; Escape i Tab krążą w menu.
 5. Logo (znak plus napis) w menu, przełączniki motywu i trybu zaawansowanego w Ustawieniach.
 6. Pozycje `optional` w `NAV_ITEMS` (Paczki, Łącznik) są domyślnie ukryte; przełączniki „Menu Paczki” i „Menu Łącznik” w Ustawieniach je pokazują lub chowają, adresy `/paczki*` i `/lacznik*` nadal działają wpisane wprost.

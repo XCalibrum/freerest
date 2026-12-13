@@ -85,6 +85,16 @@ export async function api<T>(path: string, init?: { method?: string; json?: unkn
   return (await parse(res)) as T;
 }
 
+/** Wysłanie pliku jako surowego ciała żądania. */
+export async function apiUpload<T>(path: string, file: Blob): Promise<T> {
+  const res = await call(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: file,
+  });
+  return (await parse(res)) as T;
+}
+
 /** Surowe wywołanie mocka (Tester): status i ciało zawsze do pokazania, także przy błędzie. */
 export async function rawCall(
   path: string,

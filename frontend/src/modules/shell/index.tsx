@@ -31,7 +31,7 @@ export type MenuSection = {
   items: MenuItem[];
 };
 
-/** Menu w sekcjach: Usługi, Brokerzy, Integrator, System (Ustawienia, Na żywo, Paczki na końcu).
+/** Menu w sekcjach: Usługi, Brokerzy, Integrator, Asystent, System (Ustawienia, Na żywo, Paczki na końcu).
  * Pozycje opcjonalne (`Paczki`, `Łącznik`) są domyślnie ukryte (przełączniki w Ustawieniach). */
 export const NAV_SECTIONS: MenuSection[] = [
   {
@@ -52,6 +52,10 @@ export const NAV_SECTIONS: MenuSection[] = [
   {
     titleKey: "nav.section.integrator",
     items: [{ to: "/lacznik", labelKey: "nav.connector", icon: "connector", optional: true }],
+  },
+  {
+    titleKey: "nav.section.agent",
+    items: [{ to: "/agent", labelKey: "nav.agent", icon: "agent" }],
   },
   {
     titleKey: "nav.section.system",

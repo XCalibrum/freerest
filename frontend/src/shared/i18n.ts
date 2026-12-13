@@ -31,6 +31,8 @@ const messages: Record<string, string> = {
   "nav.connector": "Łącznik",
   "nav.import": "Import",
   "nav.settings": "Ustawienia",
+  "nav.agent": "Agent AI",
+  "nav.section.agent": "Asystent",
   "nav.section.system": "System",
   "nav.section.services": "Usługi",
   "nav.section.brokers": "Tematy i kolejki",
