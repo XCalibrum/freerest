@@ -486,6 +486,9 @@ export const EN: Record<string, string> = {
   "settings.connectorMenu": "Connector menu",
   "settings.language": "Język / Language",
   "settings.packagesMenu": "Packages menu",
+  "settings.publicHost": "Public host",
+  "settings.publicHostHint":
+    "The domain or IP address other machines use to reach freerest (e.g. a Cloudflare hostname). Empty: addresses use the FREEREST_PUBLIC_HOST variable or the machine name.",
   "settings.theme": "Dark theme",
   "so.assign": "Attach object",
   "so.generates": "exposes",

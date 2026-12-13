@@ -31,7 +31,7 @@ npm run dev     # API http://localhost:8300, UI http://localhost:5190
 ```
 
 API słucha na wszystkich interfejsach (`FREEREST_BIND_HOST=0.0.0.0`), więc mocki REST/SOAP woła każdy w sieci.
-Kontrakt systemu podaje adresy z nazwą komputera zamiast `localhost` (inną nazwę/IP ustawia `FREEREST_PUBLIC_HOST`).
+Kontrakt systemu podaje adresy z nazwą komputera zamiast `localhost` (inną nazwę/IP ustawia pole Host publiczny w Ustawieniach albo `FREEREST_PUBLIC_HOST`).
 Na Windows otwórz port 8300 w zaporze, np. `New-NetFirewallRule -DisplayName freerest -Direction Inbound -Protocol TCP -LocalPort 8300 -Action Allow`.
 ### Brokery wbudowane
 

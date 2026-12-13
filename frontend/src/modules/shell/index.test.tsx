@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AdvancedOnly, AppShell, SettingsPage } from ".";
-import { renderApp } from "../../test/utils";
+import { mockFetch, renderApp } from "../../test/utils";
 
 /** jsdom nie ma `matchMedia`: podmieniamy ją tak, aby test zdecydował, czy ekran jest szeroki. */
 function setWide(wide: boolean) {
@@ -130,5 +130,58 @@ describe("AppShell", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     expect(document.activeElement).toBe(burger);
+  });
+
+  it("pole hosta publicznego ładuje wartość z backendu i zapisuje po wyjściu z pola", async () => {
+    setWide(true);
+    const calls = mockFetch((_url, init) =>
+      init?.method === "PUT"
+        ? { status: 200, body: { public_host: "freerest.lan", effective_host: "freerest.lan" } }
+        : { status: 200, body: { public_host: "stary.lan", effective_host: "stary.lan" } },
+    );
+    renderApp(
+      <AppShell>
+        <SettingsPage />
+      </AppShell>,
+      "/ustawienia",
+    );
+    const field = await screen.findByRole("textbox", { name: /Host publiczny/ });
+    expect(field).toHaveValue("stary.lan");
+    await userEvent.clear(field);
+    await userEvent.type(field, "freerest.lan");
+    await userEvent.tab();
+    const put = calls.find((c) => c.init?.method === "PUT");
+    expect(put).toBeDefined();
+    expect(JSON.parse(String(put?.init?.body))).toEqual({ public_host: "freerest.lan" });
+    expect(await screen.findByDisplayValue("freerest.lan")).toBeInTheDocument();
+  });
+
+  it("komunikat błędu zapisu hosta publicznego jest widoczny pod polem", async () => {
+    setWide(true);
+    mockFetch((_url, init) =>
+      init?.method === "PUT"
+        ? {
+            status: 400,
+            body: {
+              error: {
+                code: "app.validation",
+                message: "Dane nie przeszły walidacji.",
+                issues: ["public_host: podaj samą nazwę hosta"],
+              },
+            },
+          }
+        : { status: 200, body: { public_host: "", effective_host: "" } },
+    );
+    renderApp(
+      <AppShell>
+        <SettingsPage />
+      </AppShell>,
+      "/ustawienia",
+    );
+    const field = await screen.findByRole("textbox", { name: /Host publiczny/ });
+    await userEvent.clear(field);
+    await userEvent.type(field, "http://freerest.lan:8300");
+    await userEvent.tab();
+    expect(await screen.findByText(/public_host: podaj samą nazwę hosta/)).toBeInTheDocument();
   });
 });

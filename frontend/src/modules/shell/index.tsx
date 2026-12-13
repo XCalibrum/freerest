@@ -10,10 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { api, apiMessage } from "../../shared/api";
 import { setLang, t, useLang } from "../../shared/i18n";
 import { cn } from "../../shared/cn";
 import { useMediaQuery } from "../../shared/useMediaQuery";
-import { ChipsSelect, Icon, SwitchField, type IconName } from "../design_system";
+import { ChipsSelect, Icon, SwitchField, TextField, type IconName } from "../design_system";
 
 export type MenuItem = {
   to: string;
@@ -343,6 +344,26 @@ export function SettingsPage(props: { extra?: ReactNode } = {}) {
     useContext(SettingsContext);
   const lang = useLang();
   const LANG_LABEL = { pl: "Polski", en: "English" } as const;
+  const [publicHost, setPublicHost] = useState<string | null>(null);
+  const [hostError, setHostError] = useState("");
+  // Host publiczny żyje w bazie na backendzie: ładuj przy montowaniu, zapisuj po wyjściu z pola.
+  useEffect(() => {
+    void api<{ public_host?: string } | null>("/api/settings")
+      .then((d) => setPublicHost(d?.public_host ?? ""))
+      .catch(() => {});
+  }, []);
+  const saveHost = async (value: string) => {
+    try {
+      const d = await api<{ public_host?: string } | null>("/api/settings", {
+        method: "PUT",
+        json: { public_host: value },
+      });
+      setPublicHost(d?.public_host ?? "");
+      setHostError("");
+    } catch (e) {
+      setHostError(apiMessage(e));
+    }
+  };
   return (
     <div className="w-full px-4 py-6 animate-fade-in sm:px-8 sm:py-8">
       <h1 className="mb-4 text-lg font-semibold tracking-tight">{t("nav.settings")}</h1>
@@ -367,6 +388,15 @@ export function SettingsPage(props: { extra?: ReactNode } = {}) {
           checked={showOptional["/lacznik"]}
           onChange={(v) => setShowOptional("/lacznik", v)}
         />
+        <div className="px-1 py-1.5">
+          <TextField
+            label={t("settings.publicHost")}
+            value={publicHost ?? ""}
+            hint={t("settings.publicHostHint")}
+            onCommit={(v) => void saveHost(v)}
+          />
+          {hostError && <p className="mt-1 text-xs text-danger">{hostError}</p>}
+        </div>
       </div>
       {props.extra && <div className="mt-4">{props.extra}</div>}
     </div>

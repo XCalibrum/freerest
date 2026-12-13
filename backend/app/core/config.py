@@ -96,6 +96,20 @@ def get_settings() -> Settings:
     return Settings()
 
 
+_public_host_override = ""
+
+
+def set_public_host(value: str) -> None:
+    """Ustawia nadpisanie hosta publicznego: wartość ustawienia `appsettings` z bazy danych."""
+    global _public_host_override
+    _public_host_override = value.strip()
+
+
+def public_host() -> str:
+    """Skuteczny host publiczny: ustawienie z bazy danych ma pierwszy wybór przed `FREEREST_PUBLIC_HOST`."""
+    return _public_host_override or get_settings().public_host
+
+
 def advertised_host() -> str:
-    """Nazwa/IP freerest dla innych maszyn: `FREEREST_PUBLIC_HOST` albo nazwa komputera."""
-    return get_settings().public_host or socket.gethostname()
+    """Nazwa/IP freerest dla innych maszyn: host publiczny (ustawienie z UI, potem zmienna), inaczej nazwa komputera."""
+    return public_host() or socket.gethostname()

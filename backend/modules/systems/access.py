@@ -3,7 +3,7 @@
 from typing import Any
 from urllib.parse import urlsplit
 
-from app.core.config import advertised_host, get_settings
+from app.core.config import advertised_host, get_settings, public_host
 from modules.amqp_wire import amqp_status
 from modules.events import list_topics
 from modules.kafka_wire import wire_status
@@ -17,11 +17,13 @@ _LOCAL = {"localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"}  # noqa: S104 —
 
 def public_base(request_base: str) -> str:
     """Adres API do podania testowanej aplikacji. Wejście przez localhost (UI, proxy Vite) zamieniamy na
-    `FREEREST_PUBLIC_HOST` (domyślnie nazwę komputera) i port API — taki adres działa też z innych maszyn."""
+    host publiczny (ustawienie w UI albo `FREEREST_PUBLIC_HOST`, domyślnie nazwa komputera) i port API —
+    taki adres działa też z innych maszyn."""
     settings = get_settings()
     parts = urlsplit(request_base)
-    if settings.public_host:
-        return f"{parts.scheme or 'http'}://{settings.public_host}:{settings.api_port}"
+    host = public_host()
+    if host:
+        return f"{parts.scheme or 'http'}://{host}:{settings.api_port}"
     if (parts.hostname or "") in _LOCAL:
         return f"{parts.scheme or 'http'}://{advertised_host()}:{settings.api_port}"
     return request_base.rstrip("/")

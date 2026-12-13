@@ -1,5 +1,8 @@
 # CHANGELOG — shell
 
+## 0.11.0
+- Ustawienia: pole „Host publiczny" (`GET/PUT /api/settings`) — host, pod którym inne maszyny sięgają do freerest; zastępuje `localhost` i nazwę komputera w kontraktach, brokerach i MCP.
+
 ## 0.10.0
 - Nowe logo FreeRest z pakietu `calibrum-logo/freerest-logo`: `LogoMark` w menu renderuje `public/brand/freerest-app-icon.svg` zamiast wcześniejszego inline-SVG (API komponentu bez zmian).
 - Favicon i apple-touch-icon wskazują na `public/brand/freerest-favicon.ico` / `freerest-app-icon.png` (wcześniej favicon był inline data-URI w `index.html`).

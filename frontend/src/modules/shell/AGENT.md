@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.9.0 · **Źródło:** nowy
+**wersja kontraktu:** 0.11.0 · **Źródło:** nowy
 
 ## (a) Cel
 Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny i tryb zaawansowany.
@@ -18,12 +18,13 @@ Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny 
 5. Logo (znak plus napis) w menu, przełączniki motywu i trybu zaawansowanego w Ustawieniach.
 6. Pozycje `optional` w `NAV_ITEMS` (Paczki, Łącznik) są domyślnie ukryte; przełączniki „Menu Paczki” i „Menu Łącznik” w Ustawieniach je pokazują lub chowają, adresy `/paczki*` i `/lacznik*` nadal działają wpisane wprost.
 7. Ekran Ustawienia na całą dostępną szerokość, bez limitu `max-w`, tak jak `Page` z `design_system`.
+8. Pole „Host publiczny": wartość z `GET /api/settings`, zapis po wyjściu z pola (`PUT /api/settings`); puste = fallback do `FREEREST_PUBLIC_HOST` albo nazwy komputera.
 
 ## (d) Granice
 - Nie zna treści modułów biznesowych.
 
 ## (e) Testy
-- `cd frontend && npm run test` → `src/modules/shell/index.test.tsx`: zwijanie szyny z zapisem stanu, motyw ciemny na `<html>`, tryb zaawansowany, ukryte domyślnie menu Paczki i Łącznik oraz ich włączanie w Ustawieniach, szuflada z Escape i powrotem fokus.
+- `cd frontend && npm run test` → `src/modules/shell/index.test.tsx`: zwijanie szyny z zapisem stanu, motyw ciemny na `<html>`, tryb zaawansowany, ukryte domyślnie menu Paczki i Łącznik oraz ich włączanie w Ustawieniach, szuflada z Escape i powrotem fokus, pole hosta publicznego (ładowanie z backendu, zapis po wyjściu z pola, komunikat błędu walidacji).
 
 ## (f) Referencje
 - Plan realizacji: Faza 0

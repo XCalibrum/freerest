@@ -54,6 +54,9 @@ const messages: Record<string, string> = {
   "settings.advanced": "Widok zaawansowany",
   "settings.packagesMenu": "Menu Paczki",
   "settings.connectorMenu": "Menu Łącznik",
+  "settings.publicHost": "Host publiczny",
+  "settings.publicHostHint":
+    "Domena lub adres IP, pod którym inne maszyny sięgają do freerest (np. hostname z Cloudflare). Puste: adresy użyją zmiennej FREEREST_PUBLIC_HOST albo nazwy komputera.",
 };
 
 

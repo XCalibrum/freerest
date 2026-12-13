@@ -226,7 +226,7 @@ def address(
     """Adres operacji B do skopiowania (D31) i sposób uwierzytelnienia."""
     kind = svc["kind"]
     st = get_settings()
-    host = st.public_host or advertised_host()
+    host = advertised_host()
     out: dict[str, Any] = {"operation": op["id"], "kind": kind, "label": label(kind, op)}
     if kind == "rest":
         path = "" if op.get("path") == "/" else op.get("path", "")

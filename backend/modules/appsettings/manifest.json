@@ -1,0 +1,14 @@
+{
+  "id": "R23",
+  "name": "appsettings",
+  "version": "0.1.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "encja `AppSetting` (ustawienia aplikacji w bazie: klucz i tekst)",
+    "API: GET /api/settings, PUT /api/settings"
+  ],
+  "requires": ["R03"],
+  "api_requires": ["R03 (current_user)"],
+  "tests": "pytest modules/appsettings"
+}
