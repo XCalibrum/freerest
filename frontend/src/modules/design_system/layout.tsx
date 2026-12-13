@@ -85,7 +85,7 @@ export function readOpen(key: string | undefined, fallback: boolean): boolean {
   return saved === null ? fallback : saved === "1";
 }
 
-function saveOpen(key: string | undefined, open: boolean) {
+export function saveOpen(key: string | undefined, open: boolean) {
   if (!key) return;
   try {
     document.cookie = `${OPEN_COOKIE}${key}=${open ? "1" : "0"}; path=/; max-age=${String(OPEN_MAX_AGE)}; SameSite=Lax`;

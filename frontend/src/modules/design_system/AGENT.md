@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.25.0 · **Źródło:** nowy
+**wersja kontraktu:** 0.27.0 · **Źródło:** nowy
 
 ## (a) Cel
 Wspólne kontrolki i układ ekranów: kafelki list, wiersze, okna, pola z zapisem w miejscu.

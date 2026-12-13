@@ -1,5 +1,11 @@
 # CHANGELOG — design_system
 
+## 0.27.0 (2026-12-13)
+- Eksport `saveOpen` (obok `readOpen`): stan zwinięcia poza `Card`.
+
+## 0.26.0 (2026-12-13)
+- Ikony `agent`, `chat`, `attach`, `stop`, `file`.
+
 ## 0.25.1 (2026-12-08)
 - `Lines`: przeliczanie po faktycznej zmianie DOM i rozmiaru (`MutationObserver`, `ResizeObserver`) zamiast po kliknięciu —
   po zwinięciu i rozwinięciu karty linie nie wskazują już pustego miejsca.
