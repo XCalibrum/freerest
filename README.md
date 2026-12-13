@@ -1,6 +1,6 @@
 # freerest
 
-[![wersja](https://img.shields.io/badge/wersja-0.0.1-c0392b)](CHANGELOG.md)
+[![wersja](https://img.shields.io/badge/wersja-0.0.2-c0392b)](CHANGELOG.md)
 
 Mocki systemów do testów integracyjnych: testowana aplikacja woła REST i SOAP freerest, czyta i pisze
 topiki Kafki i kolejki RabbitMQ zamiast prawdziwych dostawców.
@@ -101,6 +101,25 @@ i kolejkę możesz osobno wyłączyć przełącznikiem na tej samej karcie.
 - **Włączony serwer może wywołać każdy, kto widzi port 8300**, a łącznik użyje wtedy swojego poświadczenia do systemu
   docelowego (tak samo jak przez `/connect/**`). Serwer nie ma własnego logowania.
 - Przeglądarka z obcej strony jest odrzucana po nagłówku `Origin`. Klienci spoza przeglądarki go nie wysyłają.
+
+## Agent AI
+
+W menu **Agent AI** jest czat: piszesz, co ma powstać albo się zmienić, dodajesz pliki (OpenAPI, WSDL, AsyncAPI, CSV, JSON,
+obrazy), a agent wykonuje to na freereście. Widać każde działanie z argumentami i wynikiem, a odpowiedź można zatrzymać.
+Agent jest domyślnie wyłączony. Silnik wybiera się w **Ustawieniach**, w karcie Agent AI:
+
+| Silnik | Co przygotować na komputerze z freerestem |
+|--------|-------------------------------------------|
+| Claude CLI | zainstalowane i zalogowane `claude` (`claude auth login`) |
+| API zgodne z OpenAI (OpenHands) | `npm run setup:agent` (osobne środowisko `backend/.venv-openhands`), potem w karcie adres API, model i klucz |
+
+- **Model i poziom myślenia** wybierasz przy polu wiadomości, osobno dla każdej rozmowy. Wartości domyślne są w karcie.
+- Wszystko, co da się zrobić w aplikacji, agent ma jako narzędzia MCP: systemy, endpointy, obiekty, rekordy, tematy, kolejki,
+  generator, łączniki, paczki i ustawienia. Grupy narzędzi można wyłączyć w karcie.
+- Agent nie ma powłoki, zapisu plików ani internetu, działa tylko na freereście.
+- **Z włączonego agenta może korzystać każdy, kto widzi port 8300**, na koszt Twojego konta albo klucza API. freerest nie ma logowania.
+- Treść rozmowy, pliki i odczytane dane trafiają do dostawcy wybranego modelu. Z lokalnym serwerem zgodnym z OpenAI zostają u Ciebie.
+- Inne położenie programów: `FREEREST_AGENT_CLAUDE_PATH` i `FREEREST_AGENT_OPENHANDS_PYTHON` w `.env`.
 
 ## Testy
 
