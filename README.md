@@ -20,7 +20,8 @@ topiki Kafki i kolejki RabbitMQ zamiast prawdziwych dostawców.
   (połączenia klientów, deklaracje, consume, nack, grupy i rebalans, błędy); rutyna protokołu (Fetch, Heartbeat, ack)
   za przełącznikiem „Szczegóły protokołu”.
 
-Dokumentacja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (decyzje), karty `AGENT.md` w katalogach modułów.
+Dokumentacja: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (decyzje), karty `AGENT.md` w katalogach modułów,
+[docs/CLOUDFLARE.md](docs/CLOUDFLARE.md) (wystawianie freeresta przez Cloudflare Tunnel po polsku i angielsku).
 Testy akceptacyjne: `pytest -m acceptance`.
 
 ## Uruchomienie
