@@ -8,6 +8,7 @@
     "dev:api": "node scripts/dev.mjs api",
     "dev:web": "node scripts/dev.mjs web",
     "test": "node scripts/check.mjs test",
-    "lint": "node scripts/check.mjs lint"
+    "lint": "node scripts/check.mjs lint",
+    "version": "node scripts/version.mjs"
   }
 }

@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 import app.models
+from app.about import router as about_router
 from app.brokers import start_brokers_in_background, stop_brokers
 from app.core.db import holder
 from app.core.errors import register_error_handlers
+from app.version import VERSION
 from app.wiring import configure_wiring
 from modules.appsettings.router import router as appsettings_router
 from modules.appsettings.service import load_stored as load_app_settings
@@ -44,13 +46,14 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     configure_wiring()
-    app = FastAPI(title="freerest", lifespan=lifespan)
+    app = FastAPI(title="freerest", version=VERSION, lifespan=lifespan)
     register_error_handlers(app)
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(about_router)
     app.include_router(appsettings_router)
     app.include_router(audit_router)
     app.include_router(folders_router)

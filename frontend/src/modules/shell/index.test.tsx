@@ -184,4 +184,31 @@ describe("AppShell", () => {
     await userEvent.tab();
     expect(await screen.findByText(/public_host: podaj samą nazwę hosta/)).toBeInTheDocument();
   });
+
+  it("pokazuje wersję w menu i historię zmian w karcie O programie", async () => {
+    setWide(true);
+    mockFetch((url) =>
+      url === "/api/about"
+        ? {
+            status: 200,
+            body: {
+              version: "0.0.1",
+              history: [{ version: "0.0.1", date: "2026-12-13", pl: "Początek numeracji", en: "Start" }],
+              provider: "Calibrum",
+              license: "Apache-2.0",
+              repository: "https://github.com/XCalibrum/freerest",
+            },
+          }
+        : { status: 200, body: {} },
+    );
+    renderApp(
+      <AppShell>
+        <SettingsPage />
+      </AppShell>,
+      "/ustawienia",
+    );
+    expect(await screen.findByRole("link", { name: "v0.0.1" })).toHaveAttribute("href", "/ustawienia");
+    expect(await screen.findByRole("heading", { name: "O programie" })).toBeInTheDocument();
+    expect(screen.getByText(/Początek numeracji/)).toBeInTheDocument();
+  });
 });

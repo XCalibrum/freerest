@@ -11,6 +11,10 @@ const LANG_KEY = "freerest.lang";
 
 const messages: Record<string, string> = {
   "settings.language": "Język / Language",
+  "about.title": "O programie",
+  "about.history": "Historia zmian",
+  "about.provider": "Dostarczone przez",
+  "about.license": "Licencja",
   "app.logo": "freerest",
   "nav.menu": "Menu",
   "nav.open": "Otwórz menu",

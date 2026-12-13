@@ -1,5 +1,8 @@
 # CHANGELOG — shell
 
+## 0.12.0
+- Numer wersji na dole menu i karta „O programie” w Ustawieniach (wersja, historia zmian, licencja) z `GET /api/about`.
+
 ## 0.11.0
 - Ustawienia: pole „Host publiczny" (`GET/PUT /api/settings`) — host, pod którym inne maszyny sięgają do freerest; zastępuje `localhost` i nazwę komputera w kontraktach, brokerach i MCP.
 

@@ -1,0 +1,10 @@
+{
+  "history": [
+    {
+      "commits": 0,
+      "date": "2026-12-13",
+      "pl": "Początek numeracji: mocki REST i SOAP, własne brokery Kafki i RabbitMQ, import definicji, generator, łącznik, serwer MCP dla agentów i host publiczny ustawiany w aplikacji.",
+      "en": "Start of numbering: REST and SOAP mocks, built-in Kafka and RabbitMQ brokers, definition import, generator, connector, an MCP server for agents and a public host set in the app."
+    }
+  ]
+}

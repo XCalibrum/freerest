@@ -15,6 +15,7 @@ import { setLang, t, useLang } from "../../shared/i18n";
 import { cn } from "../../shared/cn";
 import { useMediaQuery } from "../../shared/useMediaQuery";
 import { ChipsSelect, Icon, SwitchField, TextField, type IconName } from "../design_system";
+import { AboutCard, VersionTag } from "./about";
 
 export type MenuItem = {
   to: string;
@@ -307,6 +308,7 @@ export function AppShell(props: { children: ReactNode }) {
                   <Icon name="close" className="h-4 w-4" /> {t("nav.close")}
                 </button>
               )}
+              <VersionTag compact={iconsOnly} />
             </nav>
             {!wide && (
               <div
@@ -399,6 +401,7 @@ export function SettingsPage(props: { extra?: ReactNode } = {}) {
         </div>
       </div>
       {props.extra && <div className="mt-4">{props.extra}</div>}
+      <AboutCard />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.11.0 · **Źródło:** nowy
+**wersja kontraktu:** 0.12.0 · **Źródło:** nowy
 
 ## (a) Cel
 Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny i tryb zaawansowany.
@@ -19,6 +19,7 @@ Układ aplikacji: zwijana szyna po lewej bez górnego paska, motyw jasny/ciemny 
 6. Pozycje `optional` w `NAV_ITEMS` (Paczki, Łącznik) są domyślnie ukryte; przełączniki „Menu Paczki” i „Menu Łącznik” w Ustawieniach je pokazują lub chowają, adresy `/paczki*` i `/lacznik*` nadal działają wpisane wprost.
 7. Ekran Ustawienia na całą dostępną szerokość, bez limitu `max-w`, tak jak `Page` z `design_system`.
 8. Pole „Host publiczny": wartość z `GET /api/settings`, zapis po wyjściu z pola (`PUT /api/settings`); puste = fallback do `FREEREST_PUBLIC_HOST` albo nazwy komputera.
+9. Numer wersji na dole menu (link do Ustawień) i karta „O programie” (`about.tsx`) z `GET /api/about`. Bez odpowiedzi backendu nie pokazują się.
 
 ## (d) Granice
 - Nie zna treści modułów biznesowych.

@@ -1,5 +1,7 @@
 # freerest
 
+[![wersja](https://img.shields.io/badge/wersja-0.0.1-c0392b)](CHANGELOG.md)
+
 Mocki systemów do testów integracyjnych: testowana aplikacja woła REST i SOAP freerest, czyta i pisze
 topiki Kafki i kolejki RabbitMQ zamiast prawdziwych dostawców.
 
@@ -114,6 +116,12 @@ i kolejkę możesz osobno wyłączyć przełącznikiem na tej samej karcie.
 
 Testy brokerów uruchamiają serwer Kafki/AMQP na wolnym porcie i łączą się prawdziwymi bibliotekami klienckimi
 (zależności deweloperskie: aiokafka, confluent-kafka, aio-pika, pika); stan jest w bazie SQLite w pamięci.
+
+## Wersje
+
+Numer wersji liczy się z liczby commitów: start 0.0.1, co 10 commitów rośnie trzecia liczba, co 100 druga,
+co 1000 pierwsza. Historia zmian po polsku i angielsku jest w [CHANGELOG.md](CHANGELOG.md), a w aplikacji
+numer widać na dole menu i w Ustawieniach (karta „O programie”).
 
 ## Licencja
 

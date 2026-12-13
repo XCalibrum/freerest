@@ -3,6 +3,10 @@
 
 export const EN: Record<string, string> = {
   "app.logo": "freerest",
+  "about.title": "About",
+  "about.history": "Change history",
+  "about.provider": "Provided by",
+  "about.license": "License",
   "api.failed": "Could not load data.",
   "api.offline": "No connection to the API. The server does not respond (npm run dev).",
   "api.notFound": "The backend does not know this address",

@@ -29,6 +29,7 @@ from starlette.routing import Route
 from app.core import db as dbmod
 from app.core.config import advertised_host
 from app.core.errors import DomainError
+from app.version import VERSION
 from modules.mcp_server.catalog import resolve_enabled
 from modules.mcp_server.results import Caller, CallResult, failure
 
@@ -77,7 +78,9 @@ async def _call_tool(ctx: Any, params: CallToolRequestParams) -> CallToolResult:
             return _result(failure(500, "mcp.internal", "Wywołanie nie powiodło się."))
 
 
-server: Server[Any] = Server("freerest", on_list_tools=_list_tools, on_call_tool=_call_tool)
+server: Server[Any] = Server(
+    "freerest", version=VERSION, on_list_tools=_list_tools, on_call_tool=_call_tool
+)
 
 
 def _origin_allowed(origin: str) -> bool:

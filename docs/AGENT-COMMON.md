@@ -12,6 +12,12 @@ Jedno miejsce reguł powtarzalnych. Karty modułów (`AGENT.md`) tylko się tu o
 4. Zmiana kontraktu (`provides`) = bump `version` w `manifest.json` + wpis w `CHANGELOG.md` modułu.
 5. Po DONE: aktualizacja `status` w `manifest.json`.
 
+6. **Wersja z liczby commitów** (`backend/app/versions.json`, `scripts/version.mjs`): start 0.0.1, co 10 commitów
+   rośnie trzecia liczba, co 100 druga, co 1000 pierwsza. Gdy commit, który robisz, ma numer podzielny przez 10
+   (`npm run version` pokazuje, czy brakuje wpisu), dopisz przed nim wpis z całego progu, dla użytkownika:
+   `node scripts/version.mjs stamp --pl "co się zmieniło" --en "what changed"`. Skrypt sam przepisuje
+   `CHANGELOG.md` i plakietkę w `README.md`, nie edytuj ich ręcznie. `npm run lint` tego pilnuje.
+
 ## 2. Granice modułów
 
 - Moduł importuje inne moduły **tylko przez ich `__init__.py`** (publiczne API).

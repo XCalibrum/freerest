@@ -21,6 +21,7 @@ if (mode === "test") {
   run(PY, ["-m", "ruff", "format", "--check", "."], path.join(root, "backend"));
   run("npm.cmd", ["run", "typecheck"], path.join(root, "frontend"));
   run("npm.cmd", ["run", "lint"], path.join(root, "frontend"));
+  run("node", ["scripts/version.mjs", "check"], root);
 } else {
   console.error("Użycie: node scripts/check.mjs test|lint");
   process.exit(2);

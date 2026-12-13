@@ -1,0 +1,26 @@
+# Po wypchnięciu nowej wersji na main zakłada tag i wydanie na GitHubie (sekcja Releases).
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [backend/app/versions.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wydanie dla bieżącej wersji
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(node scripts/version.mjs current)"
+          if ! gh release view "$version" >/dev/null 2>&1; then
+            node scripts/version.mjs notes | gh release create "$version" --title "$version" --notes-file - --target "$GITHUB_SHA"
+          fi
