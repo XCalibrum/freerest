@@ -4,6 +4,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "setup:agent": "node scripts/setup-agent.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:api": "node scripts/dev.mjs api",
     "dev:web": "node scripts/dev.mjs web",

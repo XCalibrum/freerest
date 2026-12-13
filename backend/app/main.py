@@ -11,6 +11,10 @@ from app.core.db import holder
 from app.core.errors import register_error_handlers
 from app.version import VERSION
 from app.wiring import configure_wiring
+from modules.agent import mount as mount_agent
+from modules.agent import recover as recover_agent
+from modules.agent import shutdown as stop_agent
+from modules.agent.router import router as agent_router
 from modules.appsettings.router import router as appsettings_router
 from modules.appsettings.service import load_stored as load_app_settings
 from modules.audit.router import router as audit_router
@@ -38,8 +42,10 @@ from modules.systems.router import router as systems_router
 async def lifespan(_: FastAPI):
     await holder.init_db()
     await load_app_settings()  # host publiczny z bazy, zanim brokery ogłoszą adresy
+    await recover_agent()  # odpowiedzi przerwane poprzednim zatrzymaniem
     start_brokers_in_background()  # Kafka i AMQP; port 0 w ustawieniach = wyłączony
     yield
+    await stop_agent()
     await close_clients()
     await stop_brokers()
 
@@ -54,6 +60,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(about_router)
+    app.include_router(agent_router)
     app.include_router(appsettings_router)
     app.include_router(audit_router)
     app.include_router(folders_router)
@@ -72,6 +79,7 @@ def create_app() -> FastAPI:
     app.include_router(runtime_router)
     app.include_router(connect_router)
     app.include_router(mcp_router)
+    mount_agent(app)
     mount_mcp(app)
     return app
 

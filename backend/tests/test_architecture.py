@@ -26,7 +26,8 @@ def _file_imports(file: Path) -> list[str]:
 
 
 def _all_py() -> list[Path]:
-    return [p for p in BACKEND.rglob("*.py") if ".venv" not in p.parts and "var" not in p.parts]
+    skipped = {".venv", ".venv-openhands", "var"}
+    return [p for p in BACKEND.rglob("*.py") if not skipped & set(p.parts)]
 
 
 def test_no_imports_below_init_except_deps() -> None:

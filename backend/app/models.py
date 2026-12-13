@@ -1,5 +1,6 @@
 """Rejestr tabel: import modeli wszystkich modułów, żeby `init_db` znał pełny schemat."""
 
+from modules.agent import AgentConversation, AgentMessage  # noqa: F401
 from modules.appsettings import AppSetting  # noqa: F401
 from modules.audit import AuditLog  # noqa: F401
 from modules.connectors import ConnectorDef, ConnectorRun  # noqa: F401

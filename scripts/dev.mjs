@@ -21,7 +21,7 @@ if (which !== "web") {
   // osobnej (ukrytej) konsoli zabijał też Vite i sam `npm run dev`. Wyjście dalej trafia do tego terminala.
   const isolated = process.platform === "win32" ? { detached: true, windowsHide: true, shell: false } : {};
   children.push(
-    spawnCmd(PY, ["-m", "uvicorn", "app.main:app", "--host", process.env.FREEREST_BIND_HOST || "0.0.0.0", "--port", "8300", "--reload", "--timeout-graceful-shutdown", "3"],
+    spawnCmd(PY, ["-m", "uvicorn", "app.main:app", "--host", process.env.FREEREST_BIND_HOST || "0.0.0.0", "--port", "8300", "--reload", "--reload-dir", "app", "--reload-dir", "modules", "--timeout-graceful-shutdown", "3"],
       path.join(root, "backend"), isolated),
   );
 }

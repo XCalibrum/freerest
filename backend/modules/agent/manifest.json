@@ -1,0 +1,17 @@
+{
+  "id": "R24",
+  "name": "agent",
+  "version": "0.2.0",
+  "status": "DONE",
+  "source": "nowy",
+  "provides": [
+    "mount(app): POST /mcp/agent (zestaw narzędzi, tylko z przepustką bieżącej odpowiedzi)",
+    "recover(), shutdown(): start i zatrzymanie serwera",
+    "AgentConversation, AgentMessage",
+    "GET/PUT /api/agent/settings, GET /api/agent/status, GET /api/agent/models, GET /api/agent/tools",
+    "/api/agent/conversations/**: rozmowy, załączniki, wiadomości, stop, stream (SSE)"
+  ],
+  "requires": ["R03 (current_user, Owned)", "appsettings (AppSetting)", "audit (log_action)"],
+  "api_requires": ["całe /api/** przez ASGI wewnątrz procesu"],
+  "tests": "pytest modules/agent"
+}

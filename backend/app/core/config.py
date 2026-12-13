@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     outbound_allow_loopback: bool = True
     outbound_deny_nets: Annotated[list[str], NoDecode] = []
     outbound_allow_hosts: Annotated[list[str], NoDecode] = []
+    # programy silników agenta. Tylko zmienne środowiskowe, nie UI: API nie ma logowania,
+    # więc ścieżka do uruchomienia nie może przyjść z sieci. Puste = wykrywane automatycznie
+    agent_claude_path: str = ""
+    agent_openhands_python: str = ""
 
     @field_validator("outbound_deny_nets", "outbound_allow_hosts", mode="before")
     @classmethod
