@@ -46,6 +46,9 @@ def _ensure_sqlite_dir(url: str) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
 
 
+SQLITE_BUSY_TIMEOUT_S = 30
+
+
 class EngineHolder:
     """Silnik i fabryka sesji, zastępowane w testach przez instancję z bazą w pamięci."""
 
@@ -55,6 +58,10 @@ class EngineHolder:
             kwargs["poolclass"] = StaticPool
         else:
             _ensure_sqlite_dir(url)
+            if url.startswith("sqlite"):
+                # zapis czeka na blokadę innej transakcji zamiast od razu kończyć się
+                # „database is locked” (domyślnie sqlite3 czeka tylko 5 s)
+                kwargs["connect_args"] = {"timeout": SQLITE_BUSY_TIMEOUT_S}
         self.engine: AsyncEngine = create_async_engine(url, **kwargs)
         self.sessionmaker: async_sessionmaker[AsyncSession] = async_sessionmaker(
             self.engine, expire_on_commit=False

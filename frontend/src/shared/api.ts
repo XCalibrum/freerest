@@ -102,8 +102,12 @@ export async function rawCall(
 ): Promise<{ status: number; body: unknown; latencyMs: number }> {
   const started = performance.now();
   const headers = { ...init?.headers };
+  const method = (init?.method ?? "GET").toUpperCase();
   let body: BodyInit | undefined;
-  if (init?.xml !== undefined) {
+  // fetch odrzuca ciało przy GET i HEAD (TypeError), więc tester pomija je zamiast zgłaszać brak połączenia
+  if (method === "GET" || method === "HEAD") {
+    // bez ciała
+  } else if (init?.xml !== undefined) {
     headers["content-type"] = "text/xml; charset=utf-8";
     body = init.xml;
   } else if (init?.json !== undefined) {
@@ -111,7 +115,7 @@ export async function rawCall(
     body = JSON.stringify(init.json);
   }
   try {
-    const res = await call(path, { method: init?.method ?? "GET", headers, body });
+    const res = await call(path, { method, headers, body });
     const parsed = await readBody(res);
     return { status: res.status, body: parsed, latencyMs: Math.round(performance.now() - started) };
   } catch (e) {

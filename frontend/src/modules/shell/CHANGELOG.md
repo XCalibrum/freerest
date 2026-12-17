@@ -1,5 +1,8 @@
 # CHANGELOG — shell
 
+## 0.13.1
+- `shared/api`: metoda żądania normalizowana do wielkich liter, a GET/HEAD bez ciała — wcześniej `fetch` odrzucał takie wywołanie i UI pokazywało mylące „brak połączenia z serwerem”.
+
 ## 0.13.0
 - Menu: sekcja „Asystent” z pozycją „Agent AI”.
 

@@ -88,3 +88,12 @@ async def test_stara_baza_dostaje_mcp_enabled_wylaczone(tmp_path: Path) -> None:
         values = [r[0] for r in await conn.execute(text("SELECT mcp_enabled FROM system_defs"))]
     assert values == [0]
     await holder.engine.dispose()
+
+
+async def test_plik_sqlite_czeka_na_blokade_zapisu(tmp_path: Path) -> None:
+    """Równoległy zapis czeka na blokadę (busy_timeout), zamiast kończyć się „database is locked” po 5 s."""
+    holder = EngineHolder(f"sqlite+aiosqlite:///{tmp_path / 'busy.db'}")
+    async with holder.engine.connect() as conn:
+        busy = (await conn.execute(text("PRAGMA busy_timeout"))).scalar_one()
+    await holder.engine.dispose()
+    assert busy == 30_000
