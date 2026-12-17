@@ -1,5 +1,12 @@
 # CHANGELOG — packages
 
+## 0.5.0
+- „Wczytaj paczkę”: opcjonalny klucz systemu. Puste pole podmienia system o kluczu z paczki jak dotąd; nowy klucz
+  instaluje kopię obok, bez zmiany istniejącego systemu.
+- Przy nowym kluczu lista „Nowe nazwy kanałów” (tematy, kolejki, własne exchange) z propozycją do poprawienia;
+  idzie do importu jako `rename_channels`, więc kanały oryginału zostają przy nim.
+- Ostrzeżenie, gdy system o docelowym kluczu już istnieje: instalacja zastąpi go w całości.
+
 ## 0.4.0
 - Wyszukiwanie paczek, wczytanie paczki z pliku `.json` (albo wklejenie), pobranie paczki jako pliku.
 

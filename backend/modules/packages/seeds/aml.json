@@ -2,7 +2,7 @@
   "system": {
     "slug": "aml",
     "name": "AML",
-    "description": "Sprawdzenie transakcji AML: odmowa dla listy, rewizja po sufiksie, limit co 5. żądanie."
+    "description": "Sprawdzenie AML: odmowa dla DEMO-SANCTION-001, rewizja dla identyfikatora zakończonego na 9, w pozostałych przypadkach akceptacja."
   },
   "objects": [],
   "services": [{"slug": "aml", "type": "rest", "delay": "100"}],
@@ -12,27 +12,29 @@
       "method": "POST",
       "path": "/checks",
       "spec": {
-        "params": [{"name": "pesel", "in": "body", "required": true}],
-        "every_nth": {"n": 5, "status": 429, "code": "aml.limit", "message": "Przekroczono limit żądań."},
+        "params": [
+          {"name": "clientId", "in": "body", "required": true},
+          {"name": "amount", "in": "body", "required": false}
+        ],
         "negatives": [
           {
-            "when": {"src": "body", "field": "pesel", "op": "in", "value": ["47010112345", "99999999999"]},
+            "when": {"src": "body", "field": "clientId", "op": "in", "value": ["DEMO-SANCTION-001"]},
             "status": 200,
             "code": "aml.odmowa",
-            "body": {"decision": "odmowa", "powod": "lista_sanekcyjna"}
+            "body": {"decision": "odmowa", "powod": "lista_sankcyjna"}
           },
           {
-            "when": {"src": "body", "field": "pesel", "op": "suffix", "value": "9"},
+            "when": {"src": "body", "field": "clientId", "op": "suffix", "value": "9"},
             "status": 200,
             "code": "aml.rewizja",
-            "body": {"decision": "rewizja"}
+            "body": {"decision": "rewizja", "powod": "dodatkowa_weryfikacja"}
           }
         ],
         "success": {"status": 200, "body": {"decision": "akceptuj", "kwota": "{{request.body.amount}}"}},
         "publish": {
           "topic": "aml-decyzje",
           "queue": "aml-kolejka",
-          "payload": {"decision": "akceptuj", "pesel": "{{request.body.pesel}}"}
+          "payload": {"decision": "akceptuj", "clientId": "{{request.body.clientId}}"}
         }
       }
     }

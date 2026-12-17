@@ -40,6 +40,11 @@
       "method": "POST",
       "path": "/verifications/decision",
       "spec": {
+        "params": [
+          {"name": "verificationId", "in": "body", "required": true},
+          {"name": "status", "in": "body", "required": true},
+          {"name": "documentNumber", "in": "body", "required": true}
+        ],
         "negatives": [
           {
             "when": {

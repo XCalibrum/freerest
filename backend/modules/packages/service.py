@@ -11,13 +11,14 @@ from app.core.errors import DomainError
 from app.core.text import channel_name
 from modules.events import configure_topic, create_topic, get_topic, list_topics, update_topic
 from modules.objects import assign_object, create_object, create_record, list_objects
-from modules.packages import ports
+from modules.packages import channels, ports
 from modules.packages.models import PackageInstall
 from modules.queues import (
     configure_queue,
     create_binding,
     create_queue,
     ensure_exchange,
+    get_exchange,
     get_queue_by_slug,
     list_bindings,
     list_exchanges,
@@ -134,10 +135,40 @@ async def get_package(session: Any, slug: str) -> dict[str, Any]:
     }
 
 
+async def _ensure_free(session: Any, names: list[str]) -> None:
+    """Nowe nazwy kanałów nie mogą być zajęte: import przepiąłby cudzy temat lub kolejkę."""
+    taken = [
+        n
+        for n in names
+        if await get_topic(session, n, required=False) is not None
+        or await get_queue_by_slug(session, n, required=False) is not None
+        or await get_exchange(session, n, required=False) is not None
+    ]
+    if taken:
+        raise DomainError(
+            "packages.channel_taken",
+            f"Kanał o tej nazwie już istnieje: {', '.join(taken)}. Wybierz inną nazwę.",
+            status=409,
+            issues=taken,
+        )
+
+
 async def apply_package(session: Any, owner_id: str, pkg: dict[str, Any]) -> dict[str, Any]:
     """Stosuje paczkę: system podmieniany w całości, obiekty/tematy bez nadpisywania, łączniki po kluczu.
 
-    Paczka bez systemu (sam eksport łączników) zakłada tylko łączniki."""
+    Paczka bez systemu (sam eksport łączników) zakłada tylko łączniki. Opcjonalna mapa
+    `rename_channels` (stara nazwa → nowa) zakłada kanały paczki pod nowymi nazwami — kopia
+    systemu obok oryginału nie przepina wtedy jego tematów i kolejek."""
+    pkg = dict(pkg)
+    explicit = pkg.pop("rename_channels", None) or {}
+    if not isinstance(explicit, dict):
+        raise DomainError(
+            "packages.bad_rename", "rename_channels musi być mapą: stara → nowa nazwa."
+        )
+    if explicit:
+        mapping = channels.full_map(pkg, explicit)
+        await _ensure_free(session, list(mapping.values()))
+        pkg = channels.rename(pkg, mapping)
     system_def = pkg.get("system") or {}
     slug = str(system_def.get("slug", ""))
     if not slug:

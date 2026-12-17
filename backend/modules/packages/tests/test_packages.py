@@ -125,17 +125,52 @@ async def test_komunikat_trafia_do_kolejki(client: AsyncClient) -> None:
 
 
 async def test_aml_decyzje(client: AsyncClient) -> None:
+    """Kontrakt wspólny z ABPM: clientId, odmowa dla DEMO-SANCTION-001, rewizja po sufiksie 9."""
     await install(client, "aml")
-    resp = await client.post("/mock/aml/aml/checks", json={"pesel": "1111222239", "amount": 10})
-    assert resp.json() == {"decision": "rewizja"}
-    resp = await client.post("/mock/aml/aml/checks", json={"pesel": "47010112345", "amount": 10})
-    assert resp.json()["decision"] == "odmowa"
+    resp = await client.post("/mock/aml/aml/checks", json={"clientId": "DEMO-REVIEW-009"})
+    assert resp.json() == {"decision": "rewizja", "powod": "dodatkowa_weryfikacja"}
+    resp = await client.post("/mock/aml/aml/checks", json={"clientId": "DEMO-SANCTION-001"})
+    assert resp.json() == {"decision": "odmowa", "powod": "lista_sankcyjna"}
     resp = await client.post("/mock/aml/aml/checks", json={"amount": 10})
-    assert resp.status_code == 400  # brak pesel
-    # co piąte żądanie → 429 (trzy wykonane powyżej)
-    await client.post("/mock/aml/aml/checks", json={"pesel": "111", "amount": 1})
-    resp = await client.post("/mock/aml/aml/checks", json={"pesel": "222", "amount": 1})
-    assert resp.status_code == 429
+    assert resp.status_code == 400  # brak clientId
+    # bez limitu żądań: kolejne wywołania zawsze odpowiadają decyzją
+    for _ in range(5):
+        resp = await client.post(
+            "/mock/aml/aml/checks", json={"clientId": "DEMO-CLIENT-001", "amount": 42000}
+        )
+        assert resp.status_code == 200, resp.text
+    assert resp.json() == {"decision": "akceptuj", "kwota": 42000}
+    # akceptacja trafia na temat i do kolejki AML
+    events = (await client.get("/api/topics/aml-decyzje/events")).json()
+    assert events[0]["payload"] == {"decision": "akceptuj", "clientId": "DEMO-CLIENT-001"}
+    messages = (await client.get("/api/queues/aml-kolejka/messages")).json()
+    assert messages[0]["payload"] == events[0]["payload"]
+
+
+async def test_kyc_sesja_decyzja_stan(client: AsyncClient) -> None:
+    await install(client, "kyc")
+    resp = await client.post("/mock/kyc/kyc/verifications", json={"customerId": "DEMO-CLIENT-001"})
+    assert resp.status_code == 201, resp.text
+    vid = resp.json()["verificationId"]
+    resp = await client.get(f"/mock/kyc/kyc/verifications/{vid}")
+    assert resp.json() == {"status": "w_toku"}
+    # dokument z listy nieważnych → 422, stan bez zmian
+    body = {"verificationId": vid, "status": "zweryfikowany", "documentNumber": "DOK-EXP-1"}
+    resp = await client.post("/mock/kyc/kyc/verifications/decision", json=body)
+    assert resp.status_code == 422
+    assert resp.json()["error"]["code"] == "kyc.dokument_niewazny"
+    resp = await client.post("/mock/kyc/kyc/verifications/decision", json={"verificationId": vid})
+    assert resp.status_code == 400  # documentNumber i status są w kontrakcie
+    body["documentNumber"] = "DOK-DEMO-001"
+    resp = await client.post("/mock/kyc/kyc/verifications/decision", json=body)
+    assert resp.json() == {"status": "zweryfikowany"}
+    resp = await client.get(f"/mock/kyc/kyc/verifications/{vid}")
+    assert resp.json() == {"status": "zweryfikowany"}
+    # decyzja na temacie i w kolejce KYC
+    events = (await client.get("/api/topics/kyc-eventy/events")).json()
+    assert events[0]["payload"] == {"status": "zweryfikowany", "id": vid}
+    messages = (await client.get("/api/queues/kyc-kolejka/messages")).json()
+    assert messages[0]["payload"] == events[0]["payload"]
 
 
 async def test_paczka_oddaje_konfiguracje(client: AsyncClient) -> None:
@@ -265,3 +300,83 @@ async def test_mcp_enabled_przechodzi_przez_eksport_i_import(client: AsyncClient
     assert resp.status_code == 200, resp.text
     assert (await client.get("/api/systems/klienty")).json()["mcp_enabled"] is True
     assert (await client.get("/api/systems/klienty")).json()["mcp_excluded"] == ["service:klienty"]
+
+
+async def _platnosci(client: AsyncClient) -> dict:
+    """System z tematem, kolejką z DLQ i endpointem publikującym na oba kanały — eksport."""
+    await client.post("/api/systems", json={"name": "Platnosci"})
+    assert (
+        await client.post("/api/topics", json={"slug": "wplaty", "system": "platnosci"})
+    ).status_code < 300
+    assert (
+        await client.post("/api/queues", json={"slug": "rozliczenia", "system": "platnosci"})
+    ).status_code < 300
+    assert (await client.post("/api/queues/rozliczenia/dlq")).status_code == 200
+    service = (await client.post("/api/systems/platnosci/services", json={"slug": "api"})).json()
+    spec = {
+        "success": {"status": 202},
+        "publish": {
+            "topic": "wplaty",
+            "queue": "rozliczenia",
+            "payload": {"nr": "{{request.body.nr}}"},
+        },
+    }
+    await client.post(
+        f"/api/services/{service['id']}/endpoints",
+        json={"method": "post", "path": "/wplaty", "spec": spec},
+    )
+    return (await client.get("/api/packages/platnosci/export")).json()
+
+
+async def test_import_kopii_z_nowymi_kanalami(client: AsyncClient) -> None:
+    pkg = await _platnosci(client)
+    pkg["system"]["slug"] = "platnosci-kopia"
+    pkg["rename_channels"] = {"wplaty": "kopia.wplaty", "rozliczenia": "kopia.rozliczenia"}
+    resp = await client.post("/api/packages/import", json=pkg)
+    assert resp.status_code == 200, resp.text
+
+    # oryginał zachował swoje kanały, kopia ma własne (z DLQ i DLX pod nową nazwą)
+    topics = {t["slug"]: t["system"] for t in (await client.get("/api/topics")).json()}
+    assert topics["wplaty"] == "platnosci" and topics["kopia.wplaty"] == "platnosci-kopia"
+    queues = {q["slug"]: q for q in (await client.get("/api/queues")).json()}
+    assert queues["rozliczenia"]["system"] == "platnosci"
+    assert queues["rozliczenia.dlq"]["system"] == "platnosci"
+    copy = queues["kopia.rozliczenia"]
+    assert copy["system"] == "platnosci-kopia"
+    assert copy["arguments"]["x-dead-letter-exchange"] == "kopia.rozliczenia.dlx"
+    assert copy["arguments"]["x-dead-letter-routing-key"] == "kopia.rozliczenia"
+    assert queues["kopia.rozliczenia.dlq"]["dead_letter_of"] == "kopia.rozliczenia"
+    bindings = (await client.get("/api/queues/kopia.rozliczenia.dlq/bindings")).json()
+    assert [(b["exchange"], b["routing_key"]) for b in bindings] == [
+        ("kopia.rozliczenia.dlx", "kopia.rozliczenia")
+    ]
+
+    # mock kopii publikuje na kanały kopii, oryginalne zostają puste
+    resp = await client.post("/mock/platnosci-kopia/api/wplaty", json={"nr": "DEMO-1"})
+    assert resp.status_code == 202, resp.text
+    events = (await client.get("/api/topics/kopia.wplaty/events")).json()
+    assert events[0]["payload"] == {"nr": "DEMO-1"}
+    assert (await client.get("/api/queues/kopia.rozliczenia/messages/count")).json()["total"] == 1
+    assert (await client.get("/api/topics/wplaty/events")).json() == []
+    assert (await client.get("/api/queues/rozliczenia/messages/count")).json()["total"] == 0
+
+
+async def test_import_odmawia_zajetej_nazwy_kanalu(client: AsyncClient) -> None:
+    pkg = await _platnosci(client)
+    pkg["system"]["slug"] = "platnosci-kopia"
+    pkg["rename_channels"] = {"wplaty": "rozliczenia"}  # nazwa zajęta przez kolejkę oryginału
+    resp = await client.post("/api/packages/import", json=pkg)
+    assert resp.status_code == 409
+    assert resp.json()["error"]["code"] == "packages.channel_taken"
+    # nic nie powstało, oryginał nietknięty
+    assert (await client.get("/api/systems/platnosci-kopia")).status_code == 404
+    topics = {t["slug"]: t["system"] for t in (await client.get("/api/topics")).json()}
+    assert topics == {"wplaty": "platnosci"}
+
+
+async def test_import_odmawia_dwoch_kanalow_pod_jedna_nazwa(client: AsyncClient) -> None:
+    pkg = await _platnosci(client)
+    pkg["rename_channels"] = {"wplaty": "nowe", "rozliczenia": "nowe"}
+    resp = await client.post("/api/packages/import", json=pkg)
+    assert resp.status_code == 400
+    assert resp.json()["error"]["code"] == "packages.channel_duplicate"

@@ -1,6 +1,6 @@
 /** packages: galeria paczek startowych, podgląd zawartości, instalacja i import z JSON. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { api, apiMessage } from "../../shared/api";
 import { downloadJson } from "../../shared/download";
@@ -33,6 +33,11 @@ registerMessages({
   "pk.content": "Zawartość",
   "pk.installed": "zainstalowana",
   "pk.notInstalled": "niezainstalowana",
+  "pk.key": "Klucz systemu (opcjonalnie)",
+  "pk.keyHint": "Puste: instalacja podmienia system o kluczu z paczki. Nowy klucz: kopia obok, bez zmiany istniejącego systemu.",
+  "pk.replaces": "System „{slug}” już istnieje. Instalacja zastąpi go w całości: usługi, endpointy, tematy i kolejki.",
+  "pk.channels": "Nowe nazwy kanałów",
+  "pk.channelsHint": "Tematy i kolejki mają nazwy globalne. Kopia dostaje własne, a kanały oryginału zostają bez zmian. DLQ i DLX idą za nazwą kolejki.",
 });
 
 export type Seed = {
@@ -49,19 +54,60 @@ export type PackageBody = {
   endpoints?: unknown[];
   topics?: unknown[];
   queues?: unknown[];
+  exchanges?: unknown[];
+  rename_channels?: Record<string, string>;
   installed?: boolean;
   installed_at?: string | null;
 };
+
+type Channelish = { slug?: string; name?: string; dead_letter_of?: string } | string;
+
+/** Kanały paczki nazywane przez użytkownika: tematy, kolejki główne i exchange spoza DLX (jak backend). */
+export function packageChannels(pkg: PackageBody | null): string[] {
+  if (!pkg) return [];
+  const slug = (c: Channelish) => (typeof c === "string" ? c : (c.slug ?? ""));
+  const root = (c: Channelish) => typeof c === "string" || !c.dead_letter_of;
+  const topics = ((pkg.topics ?? []) as Channelish[]).filter(root).map(slug);
+  const queues = ((pkg.queues ?? []) as Channelish[]).filter(root).map(slug);
+  const dlx = new Set(queues.map((q) => `${q}.dlx`));
+  const exchanges = ((pkg.exchanges ?? []) as { name?: string }[])
+    .map((e) => e.name ?? "")
+    .filter((e) => !dlx.has(e));
+  return [...new Set([...topics, ...queues, ...exchanges])].filter(Boolean);
+}
+
+/** Propozycja nazwy kanału kopii: stary klucz systemu w nazwie zamieniony na nowy, inaczej prefiks. */
+export function suggestChannel(name: string, oldKey: string, newKey: string): string {
+  return oldKey && name.includes(oldKey) ? name.replace(oldKey, newKey) : `${newKey}.${name}`;
+}
 
 export function PackagesListPage() {
   const [seeds, setSeeds] = useState<Seed[]>([]);
   const [adding, setAdding] = useState(false);
   const [json, setJson] = useState("");
+  const [key, setKey] = useState("");
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [systems, setSystems] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   const load = () => void api<Seed[]>("/api/packages").then(setSeeds);
   useEffect(load, []);
+  useEffect(() => {
+    if (adding) void api<{ slug: string }[]>("/api/systems").then((l) => setSystems(l.map((x) => x.slug)));
+  }, [adding]);
+  const parsed = useMemo(() => {
+    try {
+      return json.trim() ? (JSON.parse(json) as PackageBody) : null;
+    } catch {
+      return null;
+    }
+  }, [json]);
+  const newKey = key.trim();
+  const oldKey = parsed?.system?.slug ?? "";
+  const target = newKey || oldKey;
+  const channels = newKey && newKey !== oldKey ? packageChannels(parsed) : [];
+  const channelName = (c: string) => names[c] ?? suggestChannel(c, oldKey, newKey);
   const importPackage = async () => {
     let body: unknown;
     try {
@@ -70,10 +116,18 @@ export function PackagesListPage() {
       setError(t("pk.badJson"));
       return;
     }
+    const pkg = body as PackageBody;
+    if (newKey && pkg?.system) body = { ...pkg, system: { ...pkg.system, slug: newKey } };
+    if (channels.length > 0) {
+      const rename = Object.fromEntries(channels.map((c) => [c, channelName(c).trim()]).filter(([, n]) => n));
+      body = { ...(body as PackageBody), rename_channels: rename };
+    }
     try {
       const out = await api<{ slug?: string }>("/api/packages/import", { method: "POST", json: body });
       setError("");
       setJson("");
+      setKey("");
+      setNames({});
       setAdding(false);
       if (out?.slug) navigate(`/systemy/${out.slug}`);
       else load();
@@ -136,6 +190,22 @@ export function PackagesListPage() {
           </label>
           <p className="text-xs text-muted">{t("pk.orPaste")}</p>
           <Area label={t("pk.json")} value={json} onChange={setJson} rows={12} />
+          <Field label={t("pk.key")} value={key} onChange={setKey} />
+          <p className="text-xs text-muted">{t("pk.keyHint")}</p>
+          {target && systems.includes(target) && (
+            <p role="status" className="rounded-xl border border-tint-amber/50 bg-fill-amber px-3 py-2 text-sm text-ink">
+              {t("pk.replaces").replace("{slug}", target)}
+            </p>
+          )}
+          {channels.length > 0 && (
+            <div className="grid gap-2">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted">{t("pk.channels")}</span>
+              <p className="text-xs text-muted">{t("pk.channelsHint")}</p>
+              {channels.map((c) => (
+                <Field key={c} label={c} value={channelName(c)} onChange={(v) => setNames({ ...names, [c]: v })} />
+              ))}
+            </div>
+          )}
           {error && <p className="text-sm text-danger">{error}</p>}
         </Modal>
       )}

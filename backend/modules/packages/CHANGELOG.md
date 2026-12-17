@@ -1,5 +1,9 @@
 # CHANGELOG — packages
 
+## 0.14.0
+- Import przyjmuje mapę `rename_channels` (stara nazwa → nowa): tematy, kolejki, exchange, bindingi, argumenty `x-dead-letter-*` i odwołania w endpointach (`publish.topic/queue`) oraz łącznikach dostają nowe nazwy; DLQ `{q}.dlq` i DLX `{q}.dlx` idą za kolejką. Zajęta nowa nazwa → 409 `packages.channel_taken`, dwie te same → 400 `packages.channel_duplicate`, zanim cokolwiek się zmieni. Kopia systemu obok oryginału nie przepina już jego kanałów.
+- Seedy `aml` i `kyc` zgodne z konfiguracją używaną przez ABPM: AML przyjmuje `clientId` (odmowa dla `DEMO-SANCTION-001`, rewizja dla sufiksu `9`, bez limitu co 5. żądanie i bez numerów podobnych do PESEL), decyzja KYC ma w kontrakcie `verificationId`, `status` i `documentNumber`.
+
 ## 0.13.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 
