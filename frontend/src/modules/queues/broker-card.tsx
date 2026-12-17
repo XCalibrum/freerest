@@ -63,6 +63,7 @@ registerMessages({
   "qs.unacked": "niepotwierdzone",
   "qs.held": "wstrzymane",
   "qs.dead": "martwe",
+  "qs.delivered": "dostarczone",
 });
 
 export type QueueArgs = Record<string, string | number>;
@@ -236,7 +237,7 @@ export function BindingsCard(props: {
           </div>
           <ChipsSelect label={t("bd.type")} options={["direct", "topic", "fanout", "headers"]} value={type} onSelect={setType} />
           {type === "headers" && (
-            <Field label={t("bd.args")} value={args} onChange={setArgs} placeholder='{"x-match": "all", "kraj": "pl"}' />
+            <Field label={t("bd.args")} value={args} onChange={setArgs} placeholder='{"x-match": "all", "x-source": "demo"}' />
           )}
           {bad && <p className="text-xs text-danger">{t("ch.badJson")}</p>}
           <div className="flex justify-end">
@@ -268,7 +269,7 @@ export function QueueStatsCard(props: { stats: QueueStats | null }) {
             <Row
               key={c.tag}
               title={`${c.tag}${c.client ? ` (${c.client})` : ""}`}
-              subtitle={`prefetch ${c.prefetch || "∞"} · dostarczone ${c.delivered} · niepotwierdzone ${c.unacked} · ${c.last_seen}`}
+              subtitle={`prefetch ${c.prefetch || "∞"} · ${t("qs.delivered")} ${c.delivered} · ${t("qs.unacked")} ${c.unacked} · ${c.last_seen}`}
             />
           ))}
         </RowList>

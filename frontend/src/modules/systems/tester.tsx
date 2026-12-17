@@ -10,6 +10,7 @@ registerMessages({
   "sys.body": "Ciało JSON",
   "sys.xmlBody": "Koperta SOAP (XML)",
   "sys.header": "Nagłówek",
+  "sys.param": "Parametr",
   "sys.xmlHint":
     "SOAP: wysyłasz XML, a nie JSON. Pola z <Body> trafiają do bindingów {{request.body.pole}}.",
 });
@@ -111,7 +112,7 @@ export function Tester(props: {
               {pathParams.map((p) => (
                 <Field
                   key={p}
-                  label={`Parametr ${p}`}
+                  label={`${t("sys.param")} ${p}`}
                   value={values[p] ?? ""}
                   onChange={(v) => setValues({ ...values, [p]: v })}
                 />

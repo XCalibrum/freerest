@@ -77,6 +77,11 @@ registerMessages(
 
 export const MAX_ROWS = 1000;
 
+/** Wartość nagłówka do wyświetlenia: tablice i obiekty (np. `x-death` AMQP) jako JSON, nie „[object Object]”. */
+export function headerValue(v: unknown): string {
+  return typeof v === "object" && v !== null ? JSON.stringify(v) : String(v);
+}
+
 export type LiveEntry = {
   seq: number;
   at: string;
@@ -230,6 +235,9 @@ export function LivePage() {
     ...knownSystems,
   ];
   const shown = rows.filter((e) => matchesEntry(e, { kind, broker, system, q, debug }, systemOf));
+  // „nic nie pasuje” tylko przy filtrze ustawionym przez użytkownika; sama ukryta rutyna protokołu to dalej „czekam na ruch”
+  const filtered =
+    q.trim() !== "" || kind !== t("live.kindAll") || broker !== t("live.all") || system !== t("live.all");
   const statusBadge = paused ? (
     <Badge tone="amber">
       {t("live.paused")}
@@ -298,7 +306,7 @@ export function LivePage() {
         )}
       </div>
       {shown.length === 0 ? (
-        <EmptyState label={rows.length === 0 ? t("live.empty") : t("live.noHits")} icon="live" />
+        <EmptyState label={filtered ? t("live.noHits") : t("live.empty")} icon="live" />
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface font-mono text-xs">
           {shown.map((e) => (
@@ -413,7 +421,7 @@ function LiveRow(props: {
                   <div className="mb-1 font-sans text-[11px] uppercase tracking-wide text-muted">{t("live.headers")}</div>
                   {headers.map(([k, v]) => (
                     <div key={k}>
-                      <span className="text-muted">{k}:</span> {String(v)}
+                      <span className="text-muted">{k}:</span> {headerValue(v)}
                     </div>
                   ))}
                 </div>

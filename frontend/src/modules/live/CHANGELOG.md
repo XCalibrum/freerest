@@ -1,5 +1,9 @@
 # CHANGELOG — live (frontend)
 
+## 0.3.2
+- Nagłówki z tablicą lub obiektem (np. `x-death` AMQP) pokazane jako JSON zamiast „[object Object]”.
+- Po „Wyczyść widok” sama ukryta rutyna protokołu (heartbeat) nie daje już „Nic nie pasuje do filtrów” — bez filtrów widać „Czekam na ruch”.
+
 ## 0.3.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 

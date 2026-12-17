@@ -1,5 +1,8 @@
 # CHANGELOG — systems
 
+## 0.20.2
+- Tester: etykieta pola parametru ścieżki w języku interfejsu („Parameter id” po angielsku).
+
 ## 0.20.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 

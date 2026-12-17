@@ -40,7 +40,7 @@ export function SendCard(props: {
       >
         <Area label={t("q.message")} value={payload} onChange={setPayload} rows={6} />
         <div className="grid gap-2 sm:grid-cols-2">
-          <Field label={t("q.headers")} value={headers} onChange={setHeaders} placeholder='{"kraj": "pl"}' />
+          <Field label={t("q.headers")} value={headers} onChange={setHeaders} placeholder='{"x-source": "demo"}' />
           <Field label={t("q.priority")} value={amqp.priority} number onChange={setProp("priority")} />
           <Field label={t("q.correlation")} value={amqp.correlation_id} onChange={setProp("correlation_id")} />
           <Field label={t("q.replyTo")} value={amqp.reply_to} onChange={setProp("reply_to")} />

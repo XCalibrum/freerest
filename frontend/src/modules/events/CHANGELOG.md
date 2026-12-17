@@ -1,5 +1,8 @@
 # CHANGELOG — events
 
+## 1.1.2
+- Wiersz rekordu tematu: „klucz” i „wstrzymany” tłumaczone w UI EN.
+
 ## 1.1.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 

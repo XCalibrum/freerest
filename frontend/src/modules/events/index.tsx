@@ -36,6 +36,8 @@ registerMessages({
   "ev.name": "Nazwa wyświetlana",
   "ev.payload": "Payload JSON",
   "ev.key": "Klucz (partycjonowanie)",
+  "ev.keyIs": "klucz",
+  "ev.held": "wstrzymany",
   "ev.headers": "Nagłówki JSON",
   "ev.publish": "Opublikuj",
   "ev.publishTitle": "Publikacja ręczna",
@@ -80,8 +82,8 @@ type EventEntry = {
 };
 
 function describe(ev: EventEntry): string {
-  const where = ev.status === "held" ? "wstrzymany" : `p${ev.partition ?? 0}@${ev.offset ?? 0}`;
-  const key = ev.key ? ` · klucz ${ev.key}` : "";
+  const where = ev.status === "held" ? t("ev.held") : `p${ev.partition ?? 0}@${ev.offset ?? 0}`;
+  const key = ev.key ? ` · ${t("ev.keyIs")} ${ev.key}` : "";
   const reason = ev.headers?.["kafka_dlt-exception-message"];
   return `${where}${key} · ${ev.occurred_at} · ${ev.source}${reason ? ` · ${reason}` : ""}`;
 }

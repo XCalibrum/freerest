@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LivePage, mergeEntries, type LiveEntry } from "./index";
+import { LivePage, headerValue, mergeEntries, type LiveEntry } from "./index";
 import { tLogMessage } from "./log-en";
 import { setLang } from "../../shared/i18n";
 import { mockFetch, renderApp } from "../../test/utils";
@@ -112,6 +112,13 @@ describe("Na żywo — zdarzenia brokera", () => {
     details: { amqp_channel: 1 },
   });
 
+  it("sama ukryta rutyna protokołu to dalej „czekam na ruch”, nie „nic nie pasuje”", () => {
+    const es = setup();
+    es.push(log(1, "debug", "Heartbeat", "faktury"));
+    expect(screen.getByText(/Czekam na ruch/)).toBeInTheDocument();
+    expect(screen.queryByText("Nic nie pasuje do filtrów.")).not.toBeInTheDocument();
+  });
+
   it("pokazuje zdarzenia, rutynę protokołu dopiero po włączeniu szczegółów", async () => {
     const es = setup();
     es.push(log(1, "info", "Połączono: sklep-app (użytkownik guest)"));
@@ -216,5 +223,14 @@ describe("Na żywo — język angielski", () => {
     await userEvent.type(screen.getByRole("textbox", { name: /Search/ }), "disconnected");
     expect(screen.getByText("Client disconnected")).toBeInTheDocument();
     expect(screen.queryByText("New connection: k7")).not.toBeInTheDocument();
+  });
+});
+
+describe("headerValue", () => {
+  it("pokazuje tablice i obiekty nagłówków jako JSON (x-death), a proste wartości wprost", () => {
+    expect(headerValue([{ reason: "rejected", queue: "q" }])).toBe('[{"reason":"rejected","queue":"q"}]');
+    expect(headerValue("rejected")).toBe("rejected");
+    expect(headerValue(3)).toBe("3");
+    expect(headerValue(null)).toBe("null");
   });
 });

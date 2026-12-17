@@ -1,5 +1,8 @@
 # CHANGELOG — queues
 
+## 1.1.2
+- Liczniki konsumenta („dostarczone”, „niepotwierdzone”) tłumaczone w UI EN; przykład nagłówków w polach bez polskich wartości (`{"x-source": "demo"}`).
+
 ## 1.1.1
 - Teksty widoczne dla użytkownika bez nazw produktów: zamiast nich „tematy” i „kolejki”, zamiast „broker” — „serwer”.
 
