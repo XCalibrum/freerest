@@ -1,7 +1,7 @@
 # CHANGELOG — agent
 
 ## 0.3.0
-- Historia rozmów po prawej stronie, zwijana (stan pamiętany w ciasteczku).
+- Historia rozmów po prawej stronie, zwijana (stan pamiętany w ciasteczku). Przycisk zwijania na pasku historii; po zwinięciu przycisk „Rozmowy” w nagłówku czatu.
 
 ## 0.2.0
 - Wybór modelu i poziomu myślenia przy polu wiadomości i w Ustawieniach, stan „Agent myśli”.

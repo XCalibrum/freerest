@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEve
 import { useNavigate, useParams } from "react-router-dom";
 import { api, apiMessage, apiUpload } from "../../shared/api";
 import { t } from "../../shared/i18n";
-import { ErrorNote, Icon, IconButton, LinkButton, readOpen, saveOpen } from "../design_system";
+import { Button, ErrorNote, Icon, IconButton, LinkButton, readOpen, saveOpen } from "../design_system";
 import { Composer } from "./composer";
 import { ConversationList } from "./conversations";
 import {
@@ -241,17 +241,13 @@ export function AgentPage() {
             <h1 className="min-w-0 flex-1 px-2 text-sm font-semibold">{t("nav.agent")}</h1>
           )}
           {!historyOpen && (
-            <span className="hidden lg:block">
+            <span className="hidden items-center gap-1 lg:flex">
               <IconButton icon="plus" label={t("agent.new")} onClick={() => navigate("/agent")} />
+              <Button variant="secondary" icon="collapse" ariaLabel={t("agent.historyShow")} onClick={toggleHistory}>
+                {t("agent.list")}
+              </Button>
             </span>
           )}
-          <span className="hidden lg:block">
-            <IconButton
-              icon={historyOpen ? "expand" : "collapse"}
-              label={t(historyOpen ? "agent.historyHide" : "agent.historyShow")}
-              onClick={toggleHistory}
-            />
-          </span>
           <span className="lg:hidden">
             <IconButton icon="chat" label={t("agent.list")} onClick={() => setListOpen(!listOpen)} />
           </span>
@@ -312,7 +308,13 @@ export function AgentPage() {
         )}
       </section>
       {historyOpen && (
-        <aside className="hidden w-60 shrink-0 border-l border-line bg-surface lg:block">{list}</aside>
+        <aside className="hidden w-60 shrink-0 flex-col border-l border-line bg-surface lg:flex">
+          <header className="flex h-12 shrink-0 items-center gap-1 border-b border-line px-2">
+            <IconButton icon="expand" label={t("agent.historyHide")} onClick={toggleHistory} />
+            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{t("agent.list")}</h2>
+          </header>
+          <div className="min-h-0 flex-1">{list}</div>
+        </aside>
       )}
     </div>
   );
