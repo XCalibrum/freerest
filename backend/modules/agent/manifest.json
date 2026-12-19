@@ -1,7 +1,7 @@
 {
   "id": "R24",
   "name": "agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "status": "DONE",
   "source": "nowy",
   "provides": [

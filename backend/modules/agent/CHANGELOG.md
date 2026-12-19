@@ -1,5 +1,8 @@
 # CHANGELOG — agent
 
+## 0.2.1
+- Agent odpowiada w języku ostatniej wiadomości użytkownika (wcześniej na angielską prośbę potrafił odpisać po polsku, w języku instrukcji).
+
 ## 0.2.0
 - Model i poziom myślenia (`model`, `effort`) dla rozmowy w `POST .../messages`, domyślny `effort` w ustawieniach, `GET /api/agent/models`. Zdarzenie `thinking` w strumieniu.
 

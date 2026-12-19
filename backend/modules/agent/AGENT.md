@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 0.2.0 · **Źródło:** nowy (D42)
+**wersja kontraktu:** 0.2.1 · **Źródło:** nowy (D42)
 
 ## (a) Cel
 Wbudowany agent AI: użytkownik pisze w czacie, agent tworzy, zmienia i usuwa elementy freeresta narzędziami MCP.
