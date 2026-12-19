@@ -33,4 +33,4 @@ pojedynczy, seria, ciągły strumień, burst. Postęp widoczny, przebieg da się
 - [x] `modules/generators/tests/test_generators.py`: single z bindowaniem, seria z rekordów na kolejkę, burst, stop strumienia z postępem, walidacja.
 
 ## (f) Referencje
-- wymagania (historia git, todo/freerest.md): W4, W6
+- wymagania W4, W6 (historia git, commit `2f163ab`: `todo/freerest.md`)

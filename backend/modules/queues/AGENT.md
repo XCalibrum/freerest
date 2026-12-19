@@ -38,4 +38,4 @@ konsumpcja z ack/nack, dead-lettering z `x-death`, replay i purge. Kolejka nale≈
 - [x] `tests/test_queues.py`, `tests/test_rabbit_sim.py` (routing, walidacja, priorytet/prefetch/ack, DLQ po nack/TTL/max-length/delivery-limit, replay, purge, stan)
 
 ## (f) Referencje
-- wymagania (historia git, todo/freerest.md): W5, W7; D13
+- wymagania W5, W7 (historia git, commit `2f163ab`: `todo/freerest.md`); D13 w [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)

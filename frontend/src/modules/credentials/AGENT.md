@@ -25,4 +25,4 @@ Ekran Poświadczenia w zakładce Łącznik (`/lacznik/poswiadczenia`): lista, do
 - [x] `src/modules/credentials/index.test.tsx`: dodanie bearer, sekret nie na liście, 409 przy usuwaniu używanego, zakładki.
 
 ## (f) Referencje
-- `todo/integrator-plan.md` krok 4, ADR D33.
+- ADR D33 w [docs/ARCHITECTURE.md](../../../../docs/ARCHITECTURE.md).

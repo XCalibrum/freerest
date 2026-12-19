@@ -30,4 +30,4 @@ Edytor mappingu łącznika: przeciąganie pól z drzewa schematu źródła na dr
 - [x] `src/modules/mapper/index.test.tsx`: reguła klik-klik, przez `dragStart/drop`, `foreach` dla tablic, transformacja, ostrzeżenie o wymaganym polu, auto-mapowanie.
 
 ## (f) Referencje
-- `todo/integrator-plan.md` krok 14, ADR D35.
+- ADR D35 w [docs/ARCHITECTURE.md](../../../../docs/ARCHITECTURE.md).

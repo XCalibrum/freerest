@@ -34,4 +34,4 @@ Sejf poświadczeń do systemów docelowych łączników: sekret szyfrowany AES-2
 - Komenda: `cd backend && .venv/Scripts/python -m pytest modules/credentials`
 
 ## (f) Referencje
-- `todo/integrator-plan.md` krok 2, ADR D33.
+- ADR D33 w [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).

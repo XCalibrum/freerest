@@ -36,4 +36,4 @@ grupy konsumentów z lagiem, DLT/retry, replay i purge. Temat należy do systemu
 - [x] `tests/test_events.py`, `tests/test_kafka_sim.py` (walidacja konfiguracji, klucz→partycja, limity/schemat/compact, grupy i reset, retry→DLT→replay, nack, wstrzymanie)
 
 ## (f) Referencje
-- wymagania (historia git, todo/freerest.md): W5, W7; D7, D17
+- wymagania W5, W7 (historia git, commit `2f163ab`: `todo/freerest.md`); D7, D17 w [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)

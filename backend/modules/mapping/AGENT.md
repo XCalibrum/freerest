@@ -35,4 +35,4 @@ Czysty silnik mappingu łączników: drzewa schematów, reguły, transformacje, 
 - Komenda: `cd backend && .venv/Scripts/python -m pytest modules/mapping`
 
 ## (f) Referencje
-- `todo/integrator-plan.md` kroki 5 i 6, ADR D35.
+- ADR D35 w [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
