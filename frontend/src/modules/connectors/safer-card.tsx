@@ -10,6 +10,12 @@ import "./messages";
 
 const REFRESH_MS = 5000;
 
+/** Przyczyna ostatniej próby: rodzaj wyniku (`connection`, `timeout`) w języku interfejsu (opis z serwera jest po polsku). */
+function reason(lastError: string): string {
+  const outcome = lastError.split(":")[0].trim();
+  return outcome === "connection" || outcome === "timeout" ? t(`conn.err.default.${outcome}`) : lastError;
+}
+
 function when(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : "";
 }
@@ -92,7 +98,7 @@ export function SaferCard(props: { conn: Connector; onPatch: (body: Record<strin
                     `${t("safer.attemptsDone")}: ${e.attempts}`,
                     e.next_attempt_at ? `${t("safer.next")}: ${when(e.next_attempt_at)}` : "",
                     `${t("safer.since")}: ${when(e.created_at)}`,
-                    e.last_error,
+                    reason(e.last_error),
                   ]
                     .filter(Boolean)
                     .join(" · ")}
