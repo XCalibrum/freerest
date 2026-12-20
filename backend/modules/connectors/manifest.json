@@ -1,7 +1,7 @@
 {
   "id": "R20",
   "name": "connectors",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "IN PROGRESS",
   "source": "nowy",
   "provides": [
@@ -13,6 +13,7 @@
     "credential_usage (port UsageCheck sejfu R17)",
     "API /api/connectors/** (mapping/{op}/{strona}, test/{op}, test-target/{op}, runs?operation=)",
     "wystawienie: /connect/{łącznik}/{usługa}/{ścieżka} (REST), POST /connect-soap/{łącznik}/{usługa} (SOAP)",
+    "safer: odkładanie i ponawianie komunikatów z tematu/kolejki przy niedostępnym systemie docelowym (SaferEntry, start_safer/stop_safer)",
     "on_event/on_message: wejście operacji B z tematu i kolejki, odpowiedź na kanale odpowiedzi z correlation_id, błąd do DLT/DLQ",
     "packaging: export_connectors/apply_connectors, Packager (port ConnectorPackager paczek R10)"
   ],

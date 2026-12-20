@@ -22,6 +22,7 @@ FIELDS = (
     "exposed",
     "routes",
     "timeout_ms",
+    "safer",
 )
 
 

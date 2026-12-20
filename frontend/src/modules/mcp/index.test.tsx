@@ -28,6 +28,7 @@ const CONNECTOR = {
   name: "CRM",
   enabled: false,
   exposed: { services: [] },
+  safer: { enabled: false, retry_interval_s: 60, max_attempts: 5 },
   target: { systems: [], services: [] },
   routes: [],
   warnings: [],

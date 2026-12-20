@@ -6,8 +6,8 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.db import get_session
 from app.core.errors import DomainError
+from modules.connectors import safer, shapes, xml_mapping
 from modules.connectors import service as svc
-from modules.connectors import shapes, xml_mapping
 from modules.connectors.calls import call_target, credential_for
 from modules.connectors.engine import run_operation
 from modules.connectors.spec import operations, target_config
@@ -76,6 +76,39 @@ async def list_runs(
     user=Depends(current_user),
 ) -> list[dict[str, Any]]:
     return [r.public() for r in await svc.list_runs(session, ref, only_errors, limit, operation)]
+
+
+@router.get("/{ref}/safer")
+async def list_safer(
+    ref: str, session=Depends(get_session), user=Depends(current_user)
+) -> list[dict[str, Any]]:
+    """Komunikaty odłożone przez safera (od najstarszego): `pending` czekają na próbę, `failed` na człowieka."""
+    return [e.public() for e in await safer.list_entries(session, ref)]
+
+
+@router.post("/{ref}/safer/{entry_id}/retry")
+async def retry_safer(
+    ref: str, entry_id: str, session=Depends(get_session), user=Depends(current_user)
+) -> dict[str, Any]:
+    """Próba teraz. `delivered: true` = komunikat przekazany, wpis zniknął."""
+    entry = await safer.retry_now(session, ref, entry_id)
+    return {"delivered": entry is None, "entry": entry.public() if entry else None}
+
+
+@router.delete("/{ref}/safer/{entry_id}", status_code=204)
+async def delete_safer(
+    ref: str, entry_id: str, session=Depends(get_session), user=Depends(current_user)
+) -> Response:
+    await safer.remove_entry(session, ref, entry_id)
+    return Response(status_code=204)
+
+
+@router.delete("/{ref}/safer")
+async def clear_safer(
+    ref: str, state: str = "failed", session=Depends(get_session), user=Depends(current_user)
+) -> dict[str, int]:
+    """Usuwa wpisy w danym stanie (`failed`, `pending`; pusty = wszystkie)."""
+    return {"removed": await safer.clear(session, ref, state)}
 
 
 @router.get("/{ref}/contract")

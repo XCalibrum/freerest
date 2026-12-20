@@ -31,6 +31,9 @@ class ConnectorDef(Owned):
     # [{exposed_op, target_op, request_mapping, response_mapping, errors: [{source, target, mapping, retry}]}]
     routes: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     timeout_ms: Mapped[int] = mapped_column(default=10_000)
+    # „safer”: odkładanie komunikatów z tematu/kolejki, gdy system docelowy jest niedostępny
+    # {enabled, retry_interval_s, max_attempts}
+    safer: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     version: Mapped[int] = mapped_column(default=1)
 
 
@@ -63,4 +66,43 @@ class ConnectorRun(Owned):
             "correlation_id": self.correlation_id,
             "source": self.source,
             "steps": self.steps,
+        }
+
+
+class SaferEntry(Owned):
+    """Komunikat skonsumowany z tematu/kolejki, którego nie dało się przekazać (system docelowy niedostępny).
+    `pending` czeka na kolejną próbę, `failed` wyczerpał próby i zostaje do ręcznej decyzji."""
+
+    __tablename__ = "connector_safer"
+
+    connector_id: Mapped[str] = mapped_column(index=True)
+    operation: Mapped[str] = mapped_column(default="")
+    source: Mapped[str] = mapped_column(default="")  # kafka | rabbit
+    channel: Mapped[str] = mapped_column(default="")  # temat albo kolejka wejściowa
+    correlation_id: Mapped[str] = mapped_column(default="")
+    message: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    state: Mapped[str] = mapped_column(default="pending", index=True)  # pending | failed
+    attempts: Mapped[int] = mapped_column(default=0)
+    last_error: Mapped[str] = mapped_column(default="")
+    last_attempt_at: Mapped[datetime | None] = mapped_column(default=None)
+    next_attempt_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    def public(self) -> dict[str, Any]:
+        def iso(value: datetime | None) -> str | None:
+            return value.isoformat() if value else None
+
+        return {
+            "id": self.id,
+            "connector_id": self.connector_id,
+            "operation": self.operation,
+            "source": self.source,
+            "channel": self.channel,
+            "correlation_id": self.correlation_id,
+            "message": self.message,
+            "state": self.state,
+            "attempts": self.attempts,
+            "last_error": self.last_error,
+            "created_at": iso(self.created_at),
+            "last_attempt_at": iso(self.last_attempt_at),
+            "next_attempt_at": iso(self.next_attempt_at) if self.state == "pending" else None,
         }

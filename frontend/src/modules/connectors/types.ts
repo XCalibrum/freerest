@@ -59,6 +59,24 @@ export type Route = {
   errors: ErrorLink[];
 };
 
+export type SaferSettings = { enabled: boolean; retry_interval_s: number; max_attempts: number };
+
+/** Komunikat odłożony przez safera: `pending` czeka na ponowienie, `failed` na decyzję człowieka. */
+export type SaferEntry = {
+  id: string;
+  operation: string;
+  source: "kafka" | "rabbit";
+  channel: string;
+  correlation_id: string;
+  message: unknown;
+  state: "pending" | "failed";
+  attempts: number;
+  last_error: string;
+  created_at: string;
+  last_attempt_at: string | null;
+  next_attempt_at: string | null;
+};
+
 export type Connector = {
   id: string;
   slug: string;
@@ -71,6 +89,7 @@ export type Connector = {
   target: { systems: TargetSystem[]; services: Service[] };
   routes: Route[];
   timeout_ms: number;
+  safer: SaferSettings;
   warnings: Issue[];
   last_run: { status: string; outcome: string; started_at: string } | null;
 };

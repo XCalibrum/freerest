@@ -49,6 +49,7 @@ export const CONN = {
   },
   routes: [{ exposed_op: "ex1", target_op: "tg1", request_mapping: [{ target: "body.firstName", source: "request.body.FirstName" }], response_mapping: [], errors: [] }],
   timeout_ms: 10000,
+  safer: { enabled: false, retry_interval_s: 60, max_attempts: 5 },
   warnings: [{ code: "connector.unrouted", path: "", message: "Operacja „Pobranie klienta” nie jest połączona z systemem docelowym.", operation: "ex2", mapping: "" }],
   last_run: { status: "ok", outcome: "ok", started_at: "2026-11-30T10:00:00" },
 };
@@ -60,6 +61,11 @@ export const STEPS = [
   { step: "output", status: 201, body: { Id: "7" } },
 ];
 const RUN = { id: "r1", started_at: "2026-11-30T10:00:00", status: "ok", outcome: "ok", http_status: 201, duration_ms: 12, source: "rest", steps: STEPS };
+
+export const SAFER = [
+  { id: "s1", operation: "ex1", source: "kafka", channel: "zam-in", correlation_id: "k-1", message: {}, state: "failed", attempts: 5, last_error: "connection: refused", created_at: "2026-12-20T10:00:00Z", last_attempt_at: "2026-12-20T10:05:00Z", next_attempt_at: null },
+  { id: "s2", operation: "ex1", source: "kafka", channel: "zam-in", correlation_id: "k-2", message: {}, state: "pending", attempts: 1, last_error: "timeout", created_at: "2026-12-20T10:01:00Z", last_attempt_at: "2026-12-20T10:01:00Z", next_attempt_at: "2026-12-20T10:06:00Z" },
+];
 
 export function backend() {
   let current: Record<string, unknown> = structuredClone(CONN);
@@ -78,6 +84,9 @@ export function backend() {
     }
     if (url === "/api/connectors/crm") return { status: 200, body: current };
     if (url === "/api/connectors/crm/test/ex1") return { status: 200, body: { status: 201, body: { Id: "7" }, outcome: "ok", steps: STEPS } };
+    if (url === "/api/connectors/crm/safer") return { status: 200, body: SAFER };
+    if (url.startsWith("/api/connectors/crm/safer/") && method === "DELETE") return { status: 204, body: null };
+    if (url.endsWith("/retry")) return { status: 200, body: { delivered: false, entry: SAFER[0] } };
     if (url.startsWith("/api/connectors/crm/runs")) return { status: 200, body: [RUN] };
     return { status: 404, body: {} };
   });

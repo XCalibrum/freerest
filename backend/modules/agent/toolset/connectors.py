@@ -20,6 +20,10 @@ _CONNECTOR = {
     "target": obj("Systemy docelowe, ich usługi i operacje."),
     "routes": items(obj(), "Połączenia operacji z mappingiem."),
     "timeout_ms": num(),
+    "safer": obj(
+        "Safer: {enabled, retry_interval_s, max_attempts}. Komunikat z tematu/kolejki, którego nie da się "
+        "przekazać, bo system docelowy jest niedostępny (timeout, brak połączenia), czeka i jest ponawiany."
+    ),
 }
 _CRED = text("Id poświadczenia.")
 _SECRET = obj("Pola sekretu wg list_credential_kinds. Tylko wartości podane przez użytkownika.")
@@ -66,6 +70,30 @@ TOOLS: list[AgentTool] = [
         "GET /api/connectors/{ref}/runs",
         "Przebiegi łącznika krok po kroku, od najnowszych.",
         {"ref": _REF, "operation": _OP, "only_errors": flag(), "limit": num()},
+    ),
+    _t(
+        "list_connector_safer",
+        "GET /api/connectors/{ref}/safer",
+        "Komunikaty odłożone przez safera łącznika: pending (czekają na ponowienie) i failed (wyczerpane próby).",
+        {"ref": _REF},
+    ),
+    _t(
+        "retry_connector_safer",
+        "POST /api/connectors/{ref}/safer/{entry_id}/retry",
+        "Ponawia teraz odłożony komunikat łącznika.",
+        {"ref": _REF, "entry_id": text("Id wpisu z list_connector_safer.")},
+    ),
+    _t(
+        "delete_connector_safer",
+        "DELETE /api/connectors/{ref}/safer/{entry_id}",
+        "Usuwa odłożony komunikat łącznika. Komunikat przepada bezpowrotnie.",
+        {"ref": _REF, "entry_id": text("Id wpisu z list_connector_safer.")},
+    ),
+    _t(
+        "clear_connector_safer",
+        "DELETE /api/connectors/{ref}/safer",
+        "Usuwa odłożone komunikaty łącznika w stanie state (domyślnie failed). Nieodwracalne.",
+        {"ref": _REF, "state": text("failed (domyślnie), pending albo puste = wszystkie.")},
     ),
     _t(
         "get_connector_contract",

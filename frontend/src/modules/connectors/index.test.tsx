@@ -133,4 +133,19 @@ describe("connectors", () => {
     expect(toggles.every((toggle) => toggle.getAttribute("aria-expanded") === "true")).toBe(true);
     expect(screen.getByRole("textbox", { name: "Przykład odpowiedzi (JSON)" })).toBeInTheDocument();
   });
+
+  it("safer: ustawienia zapisują się, wpisy mają stan, ponowienie i usunięcie", async () => {
+    const calls = backend();
+    renderApp(<ConnectorPage />, "/lacznik/crm", "/lacznik/:slug");
+    await screen.findByText("k-1");
+    expect(screen.getByText("wymaga uwagi")).toBeInTheDocument();
+    expect(screen.getByText("czeka")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("switch", { name: "Odkładaj niedostarczone komunikaty" }));
+    await waitFor(() => expect(patches(calls).at(-1)?.safer).toEqual({ enabled: true, retry_interval_s: 60, max_attempts: 5 }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Ponów teraz" })[0]);
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/connectors/crm/safer/s1/retry")).toBe(true));
+    await userEvent.click(screen.getAllByRole("button", { name: "Usuń" })[0]);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Usuń|Potwierdź|OK/ }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === "DELETE" && c.url === "/api/connectors/crm/safer/s1")).toBe(true));
+  });
 });

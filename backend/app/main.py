@@ -18,7 +18,7 @@ from modules.agent.router import router as agent_router
 from modules.appsettings.router import router as appsettings_router
 from modules.appsettings.service import load_stored as load_app_settings
 from modules.audit.router import router as audit_router
-from modules.connectors import close_clients
+from modules.connectors import close_clients, start_safer, stop_safer
 from modules.connectors.router import router as connectors_router
 from modules.connectors.router_inbound import router as connect_router
 from modules.credentials.router import router as credentials_router
@@ -44,7 +44,9 @@ async def lifespan(_: FastAPI):
     await load_app_settings()  # host publiczny z bazy, zanim brokery ogłoszą adresy
     await recover_agent()  # odpowiedzi przerwane poprzednim zatrzymaniem
     start_brokers_in_background()  # Kafka i AMQP; port 0 w ustawieniach = wyłączony
+    start_safer()  # ponowienia komunikatów odłożonych przez łączniki
     yield
+    await stop_safer()
     await stop_agent()
     await close_clients()
     await stop_brokers()

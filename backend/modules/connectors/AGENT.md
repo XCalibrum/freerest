@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 1.4.0 · **Źródło:** nowy (D31, D32, D36–D38)
+**wersja kontraktu:** 1.5.0 · **Źródło:** nowy (D31, D32, D36–D38)
 
 ## (a) Cel
 Łącznik (D38): para systemów. System A woła operację, którą **wystawiasz** (B, freerest), B mapuje żądanie, woła operację
@@ -34,6 +34,11 @@
 - XSLT (`xml_mapping.py`, D40): `routes[].request_xslt|response_xslt {name, content}` zastępuje reguły danego kierunku.
 - Transporty (`transports/`): `TargetResult.outcome` z D36, nagłówki uwierzytelniające w krokach zakryte (`***`).
 - Wejście `kafka`/`rabbit` (`listeners.py`): operacje B słuchające na kanale, odpowiedź na kanał odpowiedzi operacji z `correlation_id`, bez kanału błąd do DLT/DLQ.
+- Safer (`safer.py`, D43): `ConnectorDef.safer {enabled, retry_interval_s, max_attempts}` (domyślnie wyłączony). Dotyczy tylko wejścia z tematu/kolejki
+  (REST/SOAP dostają od razu 502/504). Wynik `timeout`/`connection` odkłada komunikat do `connector_safer` zamiast zgubić; błąd zwrócony przez C idzie zwykłą drogą.
+  Pętla w tle (`start_safer`, co 2 s) ponawia od najstarszego; dopóki najstarszy nie przejdzie, nowe komunikaty łącznika stają za nim (kolejność).
+  Po `max_attempts` próbach wpis ma stan `failed`: zostaje do ręcznego „Ponów”/usunięcia i nie blokuje następnych. Kolejka Rabbit: komunikat jest `acked`, trzyma go safer.
+  API: `GET /{ref}/safer`, `POST /{ref}/safer/{id}/retry`, `DELETE /{ref}/safer/{id}`, `DELETE /{ref}/safer?state=failed`.
 - Stara tabela `connector_defs` (v1) usuwana przy starcie (`app/core/db.py`, `OBSOLETE_TABLES`).
 
 ## (d) Granice — czego moduł NIE robi
@@ -44,6 +49,7 @@
 - [x] `test_engine.py`: mappingi z parametrem ścieżki, przejście bez reguł, błąd C → błąd B (przykład i reguły), ponowienia, błędy techniczne, SOAP Fault po kodzie, brak połączenia
 - [x] `test_targets.py`, `test_xslt.py`: wiele systemów docelowych, XSLT w obie strony, blokada DTD i importów, maskowanie XML
 - [x] `tests/test_connector_example.py` (`-m acceptance`): paczka `sklep-zaplecze`
+- [x] `test_safer.py`: odłożenie, ponowienie, kolejność, `failed`, ręczne ponowienie, Rabbit, walidacja
 - [x] `test_inbound.py`, `test_async_inbound.py`: REST/SOAP end-to-end z mockiem `klienty`, tematy i kolejki
 - Komenda: `cd backend && .venv/Scripts/python -m pytest modules/connectors`
 

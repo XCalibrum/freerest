@@ -8,7 +8,7 @@ from app.core.config import advertised_host, get_settings
 from app.core.errors import DomainError, ValidationFailed
 from app.core.text import slugify
 from modules.connectors import shapes
-from modules.connectors.models import ConnectorDef, ConnectorRun
+from modules.connectors.models import ConnectorDef, ConnectorRun, SaferEntry
 from modules.connectors.spec import (
     label,
     normalize_routes,
@@ -33,7 +33,30 @@ _EDITABLE = (
     "target",
     "routes",
     "timeout_ms",
+    "safer",
 )
+SAFER_DEFAULTS: dict[str, Any] = {"enabled": False, "retry_interval_s": 60, "max_attempts": 5}
+
+
+def safer_settings(conn: ConnectorDef) -> dict[str, Any]:
+    """Ustawienia „safera” z wartościami domyślnymi."""
+    return {**SAFER_DEFAULTS, **(conn.safer or {})}
+
+
+def _validate_safer(raw: Any, base: dict[str, Any], issues: list[str]) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        issues.append("safer: obiekt {enabled, retry_interval_s, max_attempts}")
+        return dict(SAFER_DEFAULTS)
+    out = {**base, "enabled": bool(raw.get("enabled", base["enabled"]))}
+    for key, low, high in (("retry_interval_s", 1, 86_400), ("max_attempts", 1, 1000)):
+        try:
+            out[key] = int(raw.get(key, base[key]))
+        except (TypeError, ValueError):
+            issues.append(f"safer.{key}: liczba całkowita")
+            continue
+        if not low <= out[key] <= high:
+            issues.append(f"safer.{key}: od {low} do {high}")
+    return out
 
 
 async def get(session: Any, ref: str) -> ConnectorDef:
@@ -102,6 +125,8 @@ async def _validate(session: Any, conn: ConnectorDef, raw: dict[str, Any]) -> No
         issues.append("timeout_ms: liczba milisekund")
     if not 100 <= int(conn.timeout_ms or 0) <= 120_000:
         issues.append("timeout_ms: od 100 do 120000 ms")
+    if "safer" in raw:
+        conn.safer = _validate_safer(raw["safer"], safer_settings(conn), issues)
     for i, system in enumerate(target["systems"]):
         cred_id = system["credential_id"]
         if cred_id and await session.get(Credential, cred_id) is None:
@@ -140,6 +165,7 @@ async def create(session: Any, body: dict[str, Any], owner_id: str = ADMIN_ID) -
         mcp_enabled=False,
         mcp_excluded=[],
         timeout_ms=10_000,
+        safer=dict(SAFER_DEFAULTS),
         version=1,
     )
     _assign(conn, body)
@@ -161,6 +187,7 @@ async def update(session: Any, ref: str, body: dict[str, Any]) -> ConnectorDef:
 async def remove(session: Any, ref: str) -> None:
     conn = await get(session, ref)
     await session.execute(delete(ConnectorRun).where(ConnectorRun.connector_id == conn.id))
+    await session.execute(delete(SaferEntry).where(SaferEntry.connector_id == conn.id))
     await session.delete(conn)
     await session.commit()
 
@@ -279,6 +306,7 @@ def to_dict(conn: ConnectorDef, last: ConnectorRun | None = None) -> dict[str, A
         "slug": conn.slug,
         "version": conn.version,
         **{key: getattr(conn, key) for key in _EDITABLE},
+        "safer": safer_settings(conn),
         "mcp_excluded": list(conn.mcp_excluded or []),
         "target": upgrade_target(conn.target),
         "warnings": warnings(conn),

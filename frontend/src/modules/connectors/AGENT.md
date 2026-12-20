@@ -2,7 +2,7 @@
 
 > Wspólne ustalenia: [AGENT-COMMON.md](../../../docs/AGENT-COMMON.md)
 
-**wersja kontraktu:** 1.6.0 · **Źródło:** nowy (D38)
+**wersja kontraktu:** 1.7.0 · **Źródło:** nowy (D38)
 
 ## (a) Cel
 Zakładka Łącznik (`/lacznik`): lista łączników, tablica łącznika („Wystawiasz” ↔ „System docelowy”), edytor operacji i ekran połączenia.
@@ -23,7 +23,8 @@ Zakładka Łącznik (`/lacznik`): lista łączników, tablica łącznika („Wys
    Sekcje „Operacja”, „Przykłady” i błędy operacji są zwijane (chevron + `aria-expanded`, stan w ciasteczku per operacja).
 4. `/lacznik/:slug/polaczenie/:opId` (`route-page.tsx`): zwijane sekcje, osobno żądanie i odpowiedź (link do F14 albo XSLT z podglądem, `mapping-card.tsx`), błędy C (+ techniczne) → błędy B liniami
    (klik-klik albo przeciąganie), ponowienia i mapowanie pól błędu (F14), tester (`POST /test/{op}`) i przebiegi (`?operation=`).
-5. Każda zmiana to PATCH łącznika (`data.ts`: `useConnector`), błąd walidacji serwera przy ekranie.
+5. Karta „Safer” (`safer-card.tsx`): ustawienia (`safer`), lista odłożonych komunikatów (odświeżana co 5 s), „Ponów teraz”, „Usuń”.
+6. Każda zmiana to PATCH łącznika (`data.ts`: `useConnector`), błąd walidacji serwera przy ekranie.
 
 ## (d) Granice
 - Edytor mappingu to osobny moduł `mapper` (F14).

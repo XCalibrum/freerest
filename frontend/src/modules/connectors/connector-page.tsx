@@ -10,6 +10,7 @@ import { Button, Card, ConfirmDialog, ErrorNote, Page, SwitchField, TextField } 
 import { McpCard } from "../mcp";
 import { Board } from "./board";
 import { useConnector } from "./data";
+import { SaferCard } from "./safer-card";
 import type { Connector } from "./types";
 import "./messages";
 
@@ -88,6 +89,7 @@ export function ConnectorPage() {
           </div>
         </Card>
         <Board conn={conn} onSave={saveServices} onRoutes={saveRoutes} onPatch={patch} />
+        <SaferCard conn={conn} onPatch={patch} />
         <McpCard kind="connector" slug={conn.slug} watch={conn} suspended={!conn.enabled} />
         <Warnings conn={conn} />
       </div>

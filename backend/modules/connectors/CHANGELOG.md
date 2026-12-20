@@ -1,5 +1,10 @@
 # CHANGELOG — connectors
 
+## 1.5.0
+- Safer: pole `safer {enabled, retry_interval_s, max_attempts}` i tabela `connector_safer`. Komunikat z tematu/kolejki, którego nie da się
+  przekazać, bo system docelowy jest niedostępny (`timeout`, `connection`), jest odkładany i ponawiany po kolei; po `max_attempts`
+  próbach zostaje jako `failed` do ręcznej decyzji. API `GET/DELETE /{ref}/safer`, `POST /{ref}/safer/{id}/retry`, `DELETE /{ref}/safer/{id}`.
+
 ## 1.4.0
 - Operacja ma opcjonalne pole `description` (do czego służy).
 

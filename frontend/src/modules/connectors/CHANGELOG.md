@@ -1,5 +1,9 @@
 # CHANGELOG — connectors (frontend)
 
+## 1.7.0 (2026-12-20)
+- Karta „Safer” na ekranie łącznika: włącznik, odstęp ponowień i liczba prób, lista odłożonych komunikatów (czekające i wymagające uwagi)
+  z „Ponów teraz” i „Usuń”.
+
 ## 1.6.0 (2026-12-13)
 - Opis operacji w edytorze i pod nazwą na tablicy.
 

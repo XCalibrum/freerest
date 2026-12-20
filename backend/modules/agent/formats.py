@@ -84,6 +84,7 @@ _CONNECTOR = """\
 Łącznik: system A woła operację, którą wystawiasz (exposed), freerest mapuje żądanie, woła operację systemu docelowego (target) i odsyła odpowiedź.
 {
   "name": "CRM do banku", "slug": "crm", "timeout_ms": 5000, "enabled": true,
+  "safer": {"enabled": false, "retry_interval_s": 60, "max_attempts": 5},
   "exposed": {"services": [{"id": "crm-api", "slug": "klient", "name": "Klient", "kind": "rest",
      "auth": {"header": "x-crm-key", "expected": "sekret"},
      "operations": [{"id": "crm-create", "name": "Utworzenie klienta", "method": "POST", "path": "/customers", "query": [],

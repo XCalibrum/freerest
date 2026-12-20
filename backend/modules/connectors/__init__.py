@@ -3,8 +3,9 @@
 from modules.connectors.engine import Outbound, run_operation
 from modules.connectors.inbound import authorized, soap_inbound
 from modules.connectors.listeners import on_event, on_message
-from modules.connectors.models import ConnectorDef, ConnectorRun
+from modules.connectors.models import ConnectorDef, ConnectorRun, SaferEntry
 from modules.connectors.packaging import Packager, apply_connectors, export_connectors
+from modules.connectors.safer import start_safer, stop_safer
 from modules.connectors.service import (
     contract,
     create,
@@ -27,6 +28,7 @@ __all__ = [
     "ConnectorRun",
     "Outbound",
     "Packager",
+    "SaferEntry",
     "XmlBody",
     "apply_connectors",
     "authorized",
@@ -45,6 +47,8 @@ __all__ = [
     "remove",
     "run_operation",
     "soap_inbound",
+    "start_safer",
+    "stop_safer",
     "to_dict",
     "update",
     "warnings",
